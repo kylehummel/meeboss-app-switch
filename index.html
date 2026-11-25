@@ -1,0 +1,789 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>MeeBoss is going app-only</title>
+<meta name="description" content="MeeBoss is switching to mobile-app-only on December 17th. Same account, same login.">
+<link rel="icon" href="https://meeboss.com/employer/favicon.ico">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+  /* Tokens taken from meeboss.com */
+  :root {
+    --ink: #091308;          /* page background (near-black green) */
+    --ink-2: #0f1d0e;        /* card surface */
+    --ink-3: #162a15;        /* raised surface */
+    --line: rgba(255,255,255,.08);
+    --text: #ffffff;
+    --text-2: rgba(255,255,255,.75);
+    --text-3: rgba(255,255,255,.55);
+    --neon: #03ff78;         /* primary CTA green */
+    --neon-soft: #74fb87;
+    --green: #00bc5e;
+    --green-deep: #028847;
+    --yellow: #fae14c;
+    --yellow-soft: #fff692;
+    --blue: #4cb4ff;
+    --orange: #ff8a2a;
+    --pink: #ff5c8a;
+    --dark: #222222;
+    --radius-lg: 28px;
+    --radius: 18px;
+    --pill: 44px;
+    --max: 1180px;
+  }
+  * { box-sizing: border-box; }
+  html { scroll-behavior: smooth; }
+  body {
+    margin: 0;
+    background: var(--ink);
+    color: var(--text);
+    font-family: Figtree, system-ui, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+    font-size: 17px;
+    line-height: 1.55;
+    -webkit-font-smoothing: antialiased;
+  }
+  img { max-width: 100%; display: block; }
+  a { color: var(--neon); }
+  .wrap { max-width: var(--max); margin: 0 auto; padding: 0 24px; }
+
+  /* Nav */
+  .nav { position: sticky; top: 0; z-index: 20; background: rgba(9,19,8,.85); backdrop-filter: blur(12px); border-bottom: 1px solid var(--line); }
+  .nav .wrap { display: flex; align-items: center; justify-content: space-between; height: 72px; }
+  .nav img { height: 26px; width: auto; display: block; }
+  .btn {
+    display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+    background: var(--neon); color: var(--dark); text-decoration: none;
+    font-weight: 600; font-size: 16px; padding: 12px 22px; border-radius: var(--pill);
+    border: 0; cursor: pointer; transition: transform .15s ease, background .15s ease;
+  }
+  .btn:hover { background: var(--neon-soft); transform: translateY(-1px); }
+
+  /* Hero */
+  .hero { padding: 28px 0 0; }
+  .hero-card {
+    position: relative; overflow: hidden;
+    border-radius: var(--radius-lg);
+    background:
+      #0b1a0c;
+    border: 1px solid var(--line);
+    display: grid; grid-template-columns: 1.15fr .85fr; gap: 24px;
+    padding: 56px 56px 0;
+    min-height: 560px;
+  }
+  .eyebrow {
+    display: inline-flex; align-items: center; gap: 8px;
+    background: rgba(3,255,120,.12); color: var(--neon);
+    border: 1px solid rgba(3,255,120,.3);
+    font-weight: 600; font-size: 14px; padding: 6px 14px; border-radius: var(--pill);
+  }
+  .eyebrow .dot { width: 8px; height: 8px; border-radius: 50%; background: var(--neon); box-shadow: 0 0 0 4px rgba(3,255,120,.2); }
+  h1 {
+    font-size: clamp(40px, 5.6vw, 72px); line-height: 1.04; font-weight: 800;
+    letter-spacing: -.02em; margin: 20px 0 20px;
+  }
+  .hl { background: var(--neon); color: #000; padding: 0 .14em; box-decoration-break: clone; -webkit-box-decoration-break: clone; }
+  .hl-y { color: var(--yellow); }
+  .sub { font-size: 20px; color: var(--text-2); max-width: 30em; margin: 0 0 32px; }
+  .get {
+    display: inline-flex; align-items: center; gap: 18px;
+    background: rgba(255,255,255,.08); border: 1px solid var(--line);
+    border-radius: 20px; padding: 14px; margin-bottom: 56px;
+  }
+  .qr { display: flex; flex-direction: column; align-items: center; gap: 6px; }
+  .qr img { width: 124px; height: 124px; border-radius: 12px; background: #fff; padding: 6px; }
+  .qr span { font-size: 13px; font-weight: 600; color: var(--text-2); }
+  .badges { display: flex; flex-direction: column; gap: 10px; }
+  .badges a { display: block; }
+  .badges img { height: 52px; width: auto; }
+  .hero-art { position: relative; display: flex; align-items: flex-end; justify-content: center; }
+  .hero-art .glow { position: absolute; width: 360px; height: 360px; border-radius: 50%; background: var(--neon-soft); bottom: 40px; opacity: .9; }
+  .hero-art img { position: relative; width: 340px; }
+
+  /* Sections */
+  section { padding: 96px 0 0; }
+  .h2 { font-size: clamp(32px, 4vw, 52px); font-weight: 800; letter-spacing: -.02em; line-height: 1.08; margin: 0 0 14px; }
+  .lede { color: var(--text-2); font-size: 19px; margin: 0 0 36px; max-width: 40em; }
+  .center { text-align: center; }
+  .center .lede { margin-left: auto; margin-right: auto; }
+
+  /* Tabs */
+  .tabs {
+    display: inline-flex; background: var(--ink-2); border: 1px solid var(--line);
+    border-radius: var(--pill); padding: 6px; gap: 4px; margin-bottom: 32px;
+  }
+  .tab {
+    appearance: none; border: 0; background: transparent; color: var(--text-2);
+    font: inherit; font-weight: 600; font-size: 17px;
+    padding: 12px 26px; border-radius: var(--pill); cursor: pointer;
+  }
+  .tab:hover { color: var(--text); }
+  .tab[aria-selected="true"] { background: var(--neon); color: var(--dark); }
+  .tab:focus-visible { outline: 2px solid var(--yellow); outline-offset: 2px; }
+
+
+  .benefits { display: grid; grid-template-columns: repeat(2, 1fr); gap: 20px; text-align: left; }
+  .benefit {
+    background: var(--ink-2); border: 1px solid var(--line); border-radius: var(--radius-lg);
+    padding: 30px;
+  }
+  .benefit .num { font-weight: 800; color: var(--neon); font-size: 14px; letter-spacing: .08em; }
+  .benefit h3 { font-size: 26px; line-height: 1.3; font-weight: 800; letter-spacing: -.01em; margin: 10px 0 8px; }
+  .benefit p { margin: 0; color: var(--text-2); }
+  [hidden] { display: none !important; }
+
+  .confirm {
+    display: inline-block; margin-top: 10px; font-size: 13px; font-weight: 600;
+    color: var(--dark); background: var(--yellow-soft); border-radius: 6px; padding: 2px 8px;
+  }
+
+  /* Steps */
+  .steps { display: grid; grid-template-columns: repeat(3, 1fr); gap: 20px; counter-reset: s; }
+  .step {
+    position: relative; overflow: hidden;
+    background: var(--ink-2); border: 1px solid var(--line); border-radius: var(--radius-lg); padding: 30px;
+  }
+  .step small { color: var(--text-3); font-weight: 600; font-size: 15px; }
+  .step h3 { font-size: 40px; font-weight: 800; letter-spacing: -.02em; margin: 2px 0 10px; }
+  .step p { margin: 0; color: var(--text-2); }
+  .step:nth-child(3) { background: radial-gradient(300px 260px at 90% 0%, rgba(50,180,88,.35), rgba(0,0,0,0) 70%), var(--ink-2); }
+
+  /* Why */
+  .why {
+    border-radius: var(--radius-lg); padding: 64px 56px;
+    background: linear-gradient(rgb(255,249,230) 20%, #fff 60%); color: var(--dark);
+  }
+  .why .h2 { color: #000; }
+  .why p { font-size: 22px; line-height: 1.5; max-width: 34em; margin: 0; color: #444; }
+  .why p strong { color: #000; }
+  .why .mark { background: var(--yellow); padding: 0 .12em; }
+
+  /* FAQ */
+  .faq { max-width: 860px; margin: 0 auto; }
+  details { border-bottom: 1px solid var(--line); }
+  summary {
+    list-style: none; cursor: pointer; display: flex; justify-content: space-between; align-items: center; gap: 16px;
+    padding: 22px 4px; font-size: 20px; font-weight: 700;
+  }
+  summary::-webkit-details-marker { display: none; }
+  summary .plus {
+    flex: none; width: 32px; height: 32px; border-radius: 50%; border: 1px solid rgba(255,255,255,.25);
+    display: grid; place-items: center; transition: transform .2s, background .2s;
+  }
+  details[open] summary .plus { transform: rotate(45deg); background: var(--neon); color: #000; border-color: var(--neon); }
+  details .a { padding: 0 4px 24px; color: var(--text-2); max-width: 44em; }
+  details .a p { margin: 0; }
+
+  /* Support */
+  .help {
+    display: flex; align-items: center; justify-content: space-between; gap: 32px;
+    background: radial-gradient(460px 420px at 108% 120%, rgba(50,180,88,.26), rgba(20,60,28,0) 70%), var(--ink-2);
+    border: 1px solid var(--line); border-radius: var(--radius-lg); padding: 48px 56px;
+  }
+  .help .h2 { margin-bottom: 8px; }
+  .help p { margin: 0; color: var(--text-2); font-size: 19px; max-width: 32em; }
+
+  footer { padding: 72px 0 48px; color: var(--text-3); font-size: 14px; }
+  footer .wrap { display: flex; justify-content: space-between; gap: 16px; flex-wrap: wrap; border-top: 1px solid var(--line); padding-top: 28px; }
+  footer a { color: var(--text-2); text-decoration: none; }
+
+  /* Mobile: app store buttons do the work of the QR code */
+  @media (max-width: 860px) {
+    body { font-size: 16px; }
+    .wrap { padding: 0 16px; }
+    .nav .wrap { height: 64px; }
+    .nav img { height: 22px; }
+    .nav .btn { padding: 10px 16px; font-size: 15px; }
+    .hero { padding-top: 16px; }
+    .hero-card { grid-template-columns: 1fr; padding: 32px 22px 0; min-height: 0; }
+    .sub { font-size: 18px; margin-bottom: 24px; }
+    .get { background: none; border: 0; padding: 0; margin-bottom: 8px; width: 100%; }
+    .qr { display: none; }
+    .badges { flex-direction: row; flex-wrap: wrap; width: 100%; }
+    .badges a { flex: 1 1 150px; }
+    .badges img { height: auto; width: 100%; max-width: 220px; }
+    .hero-art .glow { width: 240px; height: 240px; bottom: 30px; }
+    .hero-art img { width: 240px; }
+    section { padding-top: 64px; }
+    .tabs { display: flex; width: 100%; }
+    .tab { flex: 1; padding: 12px 10px; font-size: 15px; }
+    .benefits, .steps { grid-template-columns: 1fr; }
+    .benefit, .step { padding: 24px; }
+    .benefit h3 { font-size: 22px; }
+    .step h3 { font-size: 32px; }
+    .why { padding: 40px 24px; }
+    .why p { font-size: 19px; }
+    summary { font-size: 17px; padding: 18px 2px; }
+    .help { flex-direction: column; align-items: flex-start; padding: 36px 24px; }
+  }
+
+  /* Hero v2: centered head, then download + how-to-switch row */
+  .hero-card { display: block; padding: 64px 56px 56px; min-height: 0; text-align: left; }
+  .hero-head { text-align: center; max-width: 900px; margin: 0 auto 48px; }
+  .hero-head h1 { font-size: clamp(36px, 5vw, 64px); line-height: 1.22; margin-bottom: 30px; }
+  .hero-head .sub { margin: 0 auto; }
+  .hero-row { display: grid; grid-template-columns: auto 1fr; gap: 56px; align-items: center; max-width: 1000px; margin: 0 auto; }
+  .hero-row .get { margin: 0; }
+  .switch h2 { font-size: 34px; font-weight: 800; letter-spacing: -.01em; margin: 0 0 16px; }
+  .switch ol { list-style: none; counter-reset: s; margin: 0; padding: 0; display: grid; gap: 14px; }
+  .switch li { counter-increment: s; display: grid; grid-template-columns: 36px 1fr; gap: 14px; align-items: center; font-size: 19px; font-weight: 600; }
+  .switch li::before { content: counter(s); width: 36px; height: 36px; border-radius: 50%; background: var(--neon); color: #000; font-weight: 800; display: grid; place-items: center; }
+  .switch a { color: var(--neon); }
+  @media (max-width: 860px) {
+    .hero-card { padding: 32px 20px 28px; }
+    .hero-head { margin-bottom: 28px; }
+    .hero-row { grid-template-columns: 1fr; gap: 32px; }
+    .switch h2 { font-size: 26px; }
+    .switch li { font-size: 17px; }
+  }
+
+  /* v3 */
+  button, input, select, textarea { font-family: inherit; }
+  .nav .eyebrow { white-space: nowrap; }
+  .hero-row { display: flex; justify-content: center; }
+  .switch { text-align: left; width: fit-content; max-width: 100%; margin: 0 auto; }
+  .lg { color: var(--neon); }
+  .help .btn { flex: none; white-space: nowrap; }
+  @media (max-width: 860px) {
+    .nav .eyebrow { font-size: 13px; }
+  }
+  /* Countdown: centered in nav, no pill, pulsing dot */
+  .nav .wrap { position: relative; }
+  .nav .eyebrow {
+    position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%);
+    background: none; border: 0; padding: 0; white-space: nowrap;
+  }
+  .nav .eyebrow .dot { position: relative; box-shadow: none; }
+  .nav .eyebrow .dot::after {
+    content: ""; position: absolute; inset: 0; border-radius: 50%;
+    background: var(--neon); animation: pulse 1.8s ease-out infinite;
+  }
+  @keyframes pulse {
+    0% { transform: scale(1); opacity: .7; }
+    100% { transform: scale(3); opacity: 0; }
+  }
+  /* Below 690px the countdown moves out of the nav to sit between the nav and the hero */
+  .cd-bar { display: none; }
+  @media (max-width: 690px) {
+    .nav .eyebrow { display: none; }
+    .cd-bar { display: flex; justify-content: center; padding: 14px 16px 0; }
+    .cd-bar .eyebrow { background: none; border: 0; padding: 0; color: #fff; font-size: 13px; white-space: nowrap; }
+    .cd-bar .dot { position: relative; box-shadow: none; background: #ff4141; }
+    .cd-bar .dot::after { content: ""; position: absolute; inset: 0; border-radius: 50%; background: #ff4141; animation: pulse 1.8s ease-out infinite; }
+  }
+  @media (max-width: 860px) { #switch { scroll-margin-top: 48px; } }
+  /* v4: app-store color dispersion */
+  .deco { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
+  .deco path { fill: none; stroke-width: 3; stroke-linecap: round; vector-effect: non-scaling-stroke; opacity: .9; }
+  .confetti { position: absolute; inset: 0; z-index: 0; pointer-events: none; }
+  .confetti i { position: absolute; width: 10px; height: 10px; border-radius: 2px; pointer-events: none; }
+  .hero-head, .hero-row { position: relative; z-index: 1; }
+  /* Benefit cards: each has its own colour; hover fills the outline and highlights the heading */
+  .benefit { --c: var(--neon); border: 3px solid rgba(255,255,255,.06); border-top-color: var(--c); transition: border-color .2s ease; }
+  .benefit:nth-child(2) { --c: var(--blue); }
+  .benefit:nth-child(3) { --c: var(--yellow); }
+  .benefit:nth-child(4) { --c: var(--orange); }
+  .benefit .num { color: var(--c); }
+  /* Heading highlight sweeps left to right; text turns black in step with it */
+  .benefit .hlx {
+    padding: 0 .12em; margin: 0 -.12em;
+    box-decoration-break: clone; -webkit-box-decoration-break: clone;
+    background-image: linear-gradient(var(--c), var(--c)); background-repeat: no-repeat;
+    background-size: 0% 100%; background-position: left center;
+    transition: background-size .45s ease;
+  }
+  .benefit .hlx .t {
+    box-decoration-break: clone; -webkit-box-decoration-break: clone;
+    background-image: linear-gradient(90deg, #000 50%, #fff 50%); background-size: 200% 100%; background-position: 100% 0;
+    -webkit-background-clip: text; background-clip: text; color: transparent;
+    transition: background-position .45s ease;
+  }
+  .benefit:hover .hlx { background-size: 100% 100%; }
+  .benefit:hover .hlx .t { background-position: 0 0; }
+  /* Border trace: from the top, down both sides, meeting at bottom middle */
+  .benefit { position: relative; }
+  .benefit:hover { border-color: rgba(255,255,255,.06); border-top-color: var(--c); }
+  .trace { position: absolute; inset: -3px; width: calc(100% + 6px); height: calc(100% + 6px); pointer-events: none; overflow: visible; }
+  .trace path { fill: none; stroke: var(--c); stroke-width: 3; stroke-dasharray: 1 2; stroke-dashoffset: 1; transition: stroke-dashoffset .6s ease; }
+  .benefit:hover .trace path { stroke-dashoffset: 0; }
+  @media (max-width: 860px) { .deco { opacity: .45; } .deco path { stroke-width: 2; } .confetti i { width: 7px; height: 7px; } }
+  /* Plus icon: two centered bars, rotates in place */
+  summary .plus { position: relative; }
+  summary .plus::before, summary .plus::after {
+    content: ""; position: absolute; left: 50%; top: 50%;
+    width: 12px; height: 2px; border-radius: 2px; background: currentColor;
+    transform: translate(-50%, -50%);
+  }
+  summary .plus::after { transform: translate(-50%, -50%) rotate(90deg); }
+  .mee { position: relative; }
+  .mee-cf { position: absolute; left: -30px; top: 14%; width: 10px; height: 10px; border-radius: 2px; background: var(--neon); transform: rotate(25deg); pointer-events: none; }
+  @media (max-width: 860px) { .mee-cf { left: -24px; top: 18%; width: 8px; height: 8px; } }
+  /* Sliding pill behind the selected tab */
+  .tabs { position: relative; }
+  .tab { position: relative; z-index: 1; transition: color .3s ease; }
+  .tab[aria-selected="true"] { background: transparent; }
+  .tab-pill {
+    position: absolute; top: 6px; bottom: 6px; left: 0; width: 0;
+    background: var(--neon); border-radius: var(--pill);
+    transition: transform .35s cubic-bezier(.4,0,.2,1), width .35s cubic-bezier(.4,0,.2,1);
+  }
+  .tab-pill.no-anim { transition: none; }
+  /* Copy-to-clipboard toast */
+  .copy-email { cursor: copy; }
+  .toast {
+    position: fixed; left: 50%; bottom: 28px; z-index: 50;
+    display: inline-flex; align-items: center; gap: 8px;
+    background: var(--neon); color: #000; font-weight: 600; font-size: 15px;
+    padding: 10px 18px; border-radius: var(--pill); box-shadow: 0 8px 24px rgba(0,0,0,.35);
+    opacity: 0; transform: translate(-50%, 12px); pointer-events: none;
+    transition: opacity .25s ease, transform .25s ease;
+  }
+  .toast.show { opacity: 1; transform: translate(-50%, 0); }
+  /* Countdown: white text, red pulsing dot */
+  .nav .eyebrow { color: #fff; }
+  .nav .eyebrow .dot, .nav .eyebrow .dot::after { background: #ff4141; }
+  /* FAQ rows: soft green glow fades in at the bottom-left corner on hover */
+  .faq details { position: relative; overflow: hidden; border-radius: 16px; border-bottom: 0; }
+  .faq details::after { content: ""; position: absolute; left: 0; right: 0; bottom: 0; height: 1px; background: var(--line); pointer-events: none; }
+  .faq summary { padding-left: 16px; padding-right: 12px; }
+  .faq details .a { padding-left: 32px; }
+  .faq details::before {
+    content: ""; position: absolute; inset: 0; pointer-events: none;
+    background: radial-gradient(55% 110% at 0% 120%, rgba(50,180,88,.34) 0%, rgba(50,180,88,0) 70%);
+    opacity: 0; transition: opacity .35s ease;
+  }
+  .faq details:hover::before { opacity: 1; }
+  .faq details[open] .a { cursor: pointer; }
+  .faq details .a { max-width: none; }
+  .faq details .a p { max-width: 44em; }
+  .faq details > * { position: relative; }
+  /* Hero parallax: the green wash and glows slide down and out of the hero as you scroll */
+  .hero-glow {
+    position: absolute; inset: 0; pointer-events: none; z-index: 0;
+    background:
+      radial-gradient(720px 440px at 14% 130%, rgba(50,180,88,.28) 0%, rgba(20,60,28,0) 70%),
+      radial-gradient(340px 420px at 104% 72%, rgba(50,180,88,.12) 0%, rgba(20,60,28,0) 72%),
+      linear-gradient(175deg, rgba(12,42,20,0) 0%, rgba(12,42,20,0) 22%, rgba(12,42,20,1) 62%, #11552a 100%);
+    translate: 0 var(--py, 0px); will-change: translate;
+    /* fade the layer's top edge as it slides down so no hard line shows */
+    -webkit-mask-image: linear-gradient(to bottom, transparent 0, #000 min(calc(var(--py, 0px) * 2), 420px));
+            mask-image: linear-gradient(to bottom, transparent 0, #000 min(calc(var(--py, 0px) * 2), 420px));
+  }
+  /* Hero headline intro: words rise in at reading pace, mobile-app-only pops, then the date highlight sweeps left to right */
+  .intro .nw { white-space: nowrap; }
+  .intro .w { display: inline-block; animation: wordIn .5s cubic-bezier(.2,.7,.2,1) var(--t) both; }
+  .intro .w.em { animation: wordPop .6s cubic-bezier(.2,.7,.2,1) var(--t) both; }
+  @keyframes wordIn {
+    from { opacity: 0; transform: translateY(.45em); filter: blur(6px); }
+    to { opacity: 1; transform: none; filter: none; }
+  }
+  @keyframes wordPop {
+    0% { opacity: 0; transform: translateY(.5em) scale(.85); filter: blur(6px); }
+    55% { opacity: 1; transform: translateY(-.06em) scale(1.14); filter: none; }
+    100% { opacity: 1; transform: none; }
+  }
+  .intro .hl {
+    background: linear-gradient(var(--neon), var(--neon)) left center / 100% 100% no-repeat;
+    color: inherit;
+    animation: wordIn .5s cubic-bezier(.2,.7,.2,1) var(--t) both, hlSweep .8s cubic-bezier(.65,0,.35,1) calc(var(--t) + 450ms) both;
+  }
+  .intro .hl .t {
+    background: linear-gradient(90deg, #000 50%, #fff 50%) 0 0 / 200% 100% no-repeat;
+    -webkit-background-clip: text; background-clip: text; color: transparent;
+    animation: hlText .8s cubic-bezier(.65,0,.35,1) calc(var(--t) + 450ms) both;
+  }
+  @keyframes hlSweep { from { background-size: 0% 100%; } to { background-size: 100% 100%; } }
+  @keyframes hlText { from { background-position: 100% 0; } to { background-position: 0 0; } }
+  @media (prefers-reduced-motion: reduce) {
+    .intro .w, .intro .w.em, .intro .hl, .intro .hl .t { animation: none; }
+  }
+  /* Opening words are laid down left to right (a wipe), so the mobile-app-only pop stands out */
+  .intro .w.lay { animation: wordLay .38s cubic-bezier(.3,0,.3,1) var(--t) both; }
+  @keyframes wordLay {
+    from { clip-path: inset(-10% 100% -25% 0); opacity: .2; transform: translateX(-.12em); }
+    to { clip-path: inset(-10% 0 -25% 0); opacity: 1; transform: none; }
+  }
+  @media (prefers-reduced-motion: reduce) { .intro .w.lay { animation: none; } }
+  /* Squiggly lines draw themselves in together with the confetti burst */
+  .deco path { stroke-dasharray: 1 1; animation: lineDraw var(--dd, 1.6s) cubic-bezier(.45,0,.2,1) var(--dl, 0s) both; }
+  @keyframes lineDraw { 0% { stroke-dashoffset: 1; opacity: 0; } 3% { opacity: .9; } 100% { stroke-dashoffset: 0; opacity: .9; } }
+  @media (prefers-reduced-motion: reduce) { .deco path { animation: none; stroke-dasharray: none; } }
+  /* QR sits to the left of How to switch */
+  .switch-row { display: flex; align-items: center; justify-content: center; gap: 56px; }
+  .switch-row .qr-big { order: 0; }
+  .switch-row .switch { margin: 0; align-self: center; }
+  .hero-head { margin-bottom: 0; }
+  .switch-row { align-items: stretch; }
+  /* QR matches the height of the How to switch block, top to bottom */
+  .qr-big { flex: none; width: 200px; height: 200px; align-self: center; position: relative; }
+  .qr-big img { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+  .qr-big span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
+  /* Store badges side by side at the bottom of the hero */
+  .hero-badges { display: flex; justify-content: center; gap: 14px; margin-top: 32px; }
+  .hero-badges img { height: 52px; width: auto; display: block; }
+  @media (max-width: 860px) {
+    .switch-row { flex-direction: column; gap: 28px; }
+    .qr-big { display: none; }
+    .hero-badges { margin-top: 24px; }
+    .hero-badges a { flex: 1 1 0; max-width: 200px; }
+    .hero-badges img { height: auto; width: 100%; }
+  }
+  @media (prefers-reduced-motion: reduce) { .nav .eyebrow .dot::after, .cd-bar .dot::after { animation: none; } }
+  @media (prefers-reduced-motion: reduce) { * { transition: none !important; scroll-behavior: auto !important; } }
+  /* Mobile: brighter secondary text for readability */
+  @media (max-width: 690px) {
+    :root { --text-2: rgba(255,255,255,.9); --text-3: rgba(255,255,255,.72); }
+  }
+</style>
+</head>
+<body>
+
+<header class="nav">
+  <div class="wrap">
+    <img src="assets/MeeBoss_Wordmark_Horizontal_WhiteBrighter.svg" alt="MeeBoss" width="490" height="92">
+    <span class="eyebrow"><span class="dot"></span><span class="cd-text">Web login ends December 17</span></span>
+    <a class="btn" id="get-app" href="#switch">Download the app</a>
+  </div>
+</header>
+
+<div class="cd-bar" aria-hidden="true"><span class="eyebrow"><span class="dot"></span><span class="cd-text">Web login ends December 17</span></span></div>
+
+<main>
+  <!-- 1. Hero -->
+  <div class="hero">
+    <div class="wrap">
+      <div class="hero-card">
+        <div class="hero-glow" aria-hidden="true"></div>
+        <svg class="deco" aria-hidden="true" viewBox="0 0 1000 560" preserveAspectRatio="none">
+          <path pathLength="1" style="--dl:3600ms;--dd:1.1s" d="M-20 140 C 90 120, 150 250, 110 340 S 40 520, 150 600" stroke="var(--yellow)"/>
+          <path pathLength="1" style="--dl:3700ms;--dd:1.1s" d="M1020 60 C 900 70, 860 190, 930 260 S 1010 400, 900 470" stroke="var(--blue)"/>
+          <path pathLength="1" style="--dl:3800ms;--dd:.8s" d="M760 600 C 790 520, 870 500, 940 540" stroke="var(--orange)"/>
+          <path pathLength="1" style="--dl:3900ms;--dd:.35s" d="M42 70 l 14 -10" stroke="var(--orange)"/>
+        </svg>
+        <span class="confetti" aria-hidden="true">
+          <i style="left:88%;top:14%;background:var(--pink);border-radius:50%"></i>
+          <i style="left:79%;top:71%;background:var(--yellow);transform:rotate(-30deg)"></i>
+          <i style="left:13%;top:88%;background:var(--blue);transform:rotate(60deg)"></i>
+          <i style="left:93%;top:52%;background:var(--orange);border-radius:50%"></i>
+          <i style="left:3%;top:57%;background:var(--orange);border-radius:50%;width:8px;height:8px"></i>
+          <i style="left:21%;top:71%;background:var(--pink);transform:rotate(-20deg);width:14px;height:6px"></i>
+          <i style="left:77%;top:57%;background:var(--neon);transform:rotate(40deg)"></i>
+          <i style="left:20%;top:77%;background:var(--yellow);transform:rotate(15deg);width:6px;height:14px"></i>
+          <i style="left:62%;top:93%;background:var(--blue);border-radius:50%;width:8px;height:8px"></i>
+          <i style="left:93%;top:84%;background:var(--neon);transform:rotate(-45deg);width:14px;height:6px"></i>
+          <i style="left:34%;top:90%;background:var(--orange);transform:rotate(30deg)"></i>
+          <i style="left:87%;top:59%;background:var(--pink);border-radius:50%;width:7px;height:7px"></i>
+        </span>
+        <div class="hero-head">
+          <h1 class="intro"><span class="mee"><i class="mee-cf" aria-hidden="true"></i><span class="w lay" style="--t:100ms">MeeBoss</span></span> <span class="w lay" style="--t:420ms">is</span> <span class="w lay" style="--t:540ms">switching</span> <span class="w lay" style="--t:850ms">to</span> <span class="nw lg"><span class="w em" style="--t:1050ms">mobile&#8209;</span><span class="w em" style="--t:1400ms">app&#8209;</span><span class="w em" style="--t:1750ms">only</span></span> <span class="nw"><span class="w lay" style="--t:2200ms">on</span>&nbsp;<span class="w hl" style="--t:2400ms"><span class="t">December&nbsp;17th.</span></span></span></h1>
+          <p class="sub">Get better matches with every interaction, faster setup, and quicker access to your first conversation via the app.</p>
+          <div class="hero-badges">
+            <a data-store="ios" href="https://apps.apple.com/app/id6736644560"><img src="assets/appstore.svg" alt="Download on the App Store" width="232" height="68"></a>
+            <a data-store="android" href="https://play.google.com/store/apps/details?id=com.twl.meeboss"><img src="assets/googleplay.svg" alt="Get it on Google Play" width="232" height="68"></a>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 2. How to switch -->
+  <section id="switch">
+    <div class="wrap">
+      <div class="switch-row">
+        <div class="qr-big">
+          <img src="assets/web_app_transfer_QR.svg" alt="QR code to download the MeeBoss app" width="200" height="200">
+          <span>Scan to download</span>
+        </div>
+          <div class="switch">
+            <h2>How to switch?</h2>
+            <ol>
+              <li><span>Download MeeBoss on your mobile device from the <a data-store="ios" href="https://apps.apple.com/app/id6736644560">App Store</a> or <a data-store="android" href="https://play.google.com/store/apps/details?id=com.twl.meeboss">Google Play</a>.</span></li>
+              <li><span>Log in with the same email or account you use today.</span></li>
+              <li><span>Turn on notifications so you never miss a match or a message.</span></li>
+            </ol>
+          </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 3. Tabs -->
+  <section id="benefits">
+    <div class="wrap center">
+      <div class="tabs" role="tablist" aria-label="Choose your side" id="tablist">
+        <span class="tab-pill" aria-hidden="true"></span>
+        <button class="tab" role="tab" id="tab-hiring" aria-controls="panel-hiring" data-side="hiring">I'm hiring</button>
+        <button class="tab" role="tab" id="tab-job-seeking" aria-controls="panel-job-seeking" data-side="job-seeking">I'm looking for work</button>
+      </div>
+
+      <div class="benefits" role="tabpanel" id="panel-hiring" aria-labelledby="tab-hiring" hidden>
+        <div class="benefit"><div class="num">01</div><h3><span class="hlx"><span class="t">Know the moment someone replies</span></span></h3><p>Get a notification as soon as a candidate chats with you, so conversations don't sit in an inbox.</p></div>
+        <div class="benefit"><div class="num">02</div><h3><span class="hlx"><span class="t">See your best matches the day you post</span></span></h3><p>New matches show up on your phone as soon as your role goes live.</p></div>
+        <div class="benefit"><div class="num">03</div><h3><span class="hlx"><span class="t">Post a job in minutes</span></span></h3><p>Templates and LinkedIn import are in the app.</p></div>
+        <div class="benefit"><div class="num">04</div><h3><span class="hlx"><span class="t">Hire from anywhere</span></span></h3><p>Review candidates and reply between meetings, on the floor or on the go.</p></div>
+      </div>
+
+      <div class="benefits" role="tabpanel" id="panel-job-seeking" aria-labelledby="tab-job-seeking" hidden>
+        <div class="benefit"><div class="num">01</div><h3><span class="hlx"><span class="t">Talk directly to the person hiring</span></span></h3><p>Apply with a chat message, right from your phone.</p></div>
+        <div class="benefit"><div class="num">02</div><h3><span class="hlx"><span class="t">Never miss a reply</span></span></h3><p>Notifications let you know the moment a hiring manager writes back.</p></div>
+        <div class="benefit"><div class="num">03</div><h3><span class="hlx"><span class="t">One profile, not job by job</span></span></h3><p>Sign up and fill in your profile with LinkedIn.</p></div>
+        <div class="benefit"><div class="num">04</div><h3><span class="hlx"><span class="t">New matches as they happen</span></span></h3><p>See roles that fit you without having to check back on a website.</p></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 4. FAQ -->
+  <section id="faq">
+    <div class="wrap">
+      <h2 class="h2 center" style="margin-bottom:28px">FAQ</h2>
+      <div class="faq">
+        <details><summary>What happens on December 17?<span class="plus" aria-hidden="true"></span></summary><div class="a"><p>Starting December 17, you can only log in to MeeBoss through the mobile app. Nothing about your account changes.</p></div></details>
+        <details><summary>Why is MeeBoss moving to the mobile app?<span class="plus" aria-hidden="true"></span></summary><div class="a"><p>We're putting all of our effort into one experience, so every improvement reaches you faster.</p></div></details>
+        <details><summary>Will my account and information carry over?<span class="plus" aria-hidden="true"></span></summary><div class="a"><p>Yes. Nothing about your account changes, only where you log in. Log in to the app with the same account and your profile, jobs, matches and chats are there.</p></div></details>
+        <details><summary>I already have the app. Do I need to do anything?<span class="plus" aria-hidden="true"></span></summary><div class="a"><p>Just update to the latest version and log in. Everything's already there.</p></div></details>
+        <details><summary>How do I log in to the app?<span class="plus" aria-hidden="true"></span></summary><div class="a"><p>The same way you do today. Choose the same sign-in option in the app and you'll land in the same account.</p></div></details>
+        <details data-side-only="hiring"><summary>Do I need to repost my jobs?<span class="plus" aria-hidden="true"></span></summary><div class="a"><p>No. Your active jobs stay live and keep getting matches.</p></div></details>
+        <details><summary>Does it cost anything?<span class="plus" aria-hidden="true"></span></summary><div class="a"><p>No. MeeBoss is free for job seekers, and will remain free for employers during early access.</p></div></details>
+        <details><summary>How do I make sure I don't miss messages?<span class="plus" aria-hidden="true"></span></summary><div class="a"><p>Turn on notifications when the app asks. That's how you'll know the moment someone replies.</p></div></details>
+      </div>
+    </div>
+  </section>
+
+  <!-- 5. Support -->
+  <section id="help">
+    <div class="wrap">
+      <div class="help">
+        <div>
+          <h2 class="h2">Need help switching?</h2>
+          <p>Stuck or have a question? Email us at <a href="mailto:service_us@meeboss.com" class="copy-email" data-copy="service_us@meeboss.com" title="Click to copy" aria-label="Copy service_us@meeboss.com to clipboard">service_us@meeboss.com</a> and a real person on our team will help you get set up.</p>
+        </div>
+        <a class="btn" href="mailto:service_us@meeboss.com">Email support</a>
+      </div>
+    </div>
+  </section>
+</main>
+
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<footer>
+  <div class="wrap">
+    <span>© 2026 MeeBoss</span>
+    <span><a href="https://meeboss.com">meeboss.com</a></span>
+  </div>
+</footer>
+
+<script>
+(function () {
+  var SIDES = ['hiring', 'job-seeking'];
+  var tablist = document.getElementById('tablist');
+  var tabs = Array.prototype.slice.call(document.querySelectorAll('.tab'));
+
+
+  // Move the sliding pill under the selected tab
+  var pill = tablist.querySelector('.tab-pill');
+  function movePill(instant) {
+    var sel = tablist.querySelector('[aria-selected="true"]');
+    if (!sel) return;
+    if (instant) pill.classList.add('no-anim');
+    pill.style.width = sel.offsetWidth + 'px';
+    pill.style.transform = 'translateX(' + sel.offsetLeft + 'px)';
+    if (instant) { pill.offsetWidth; pill.classList.remove('no-anim'); }
+  }
+
+  function setSide(side, push) {
+    if (SIDES.indexOf(side) === -1) return;
+    tabs.forEach(function (t) {
+      var on = t.dataset.side === side;
+      t.setAttribute('aria-selected', on);
+      t.tabIndex = on ? 0 : -1;
+      document.getElementById('panel-' + t.dataset.side).hidden = !on;
+    });
+    // Employer-only FAQ items
+    document.querySelectorAll('[data-side-only]').forEach(function (el) {
+      el.hidden = el.dataset.sideOnly !== side;
+    });
+    if (pill) movePill(!push);
+    if (typeof drawTraces === 'function') requestAnimationFrame(drawTraces);
+    if (push) {
+      var url = new URL(location.href);
+      url.searchParams.set('side', side);
+      history.replaceState(null, '', url);
+    }
+  }
+
+  document.querySelectorAll('[data-side]').forEach(function (b) {
+    if (b.tagName === 'BUTTON') b.addEventListener('click', function () { setSide(b.dataset.side, true); });
+  });
+  tablist.addEventListener('keydown', function (e) {
+    if (e.key !== 'ArrowLeft' && e.key !== 'ArrowRight') return;
+    var i = tabs.findIndex(function (t) { return t.getAttribute('aria-selected') === 'true'; });
+    var next = tabs[(i + (e.key === 'ArrowRight' ? 1 : tabs.length - 1)) % tabs.length];
+    setSide(next.dataset.side, true); next.focus();
+  });
+
+  var params = new URLSearchParams(location.search);
+  var initial = params.get('side');
+  // Unknown or missing ?side= defaults to the hiring tab
+  setSide(SIDES.indexOf(initial) !== -1 ? initial : 'hiring', false);
+
+
+  // Benefit card border trace: two half-outlines from top middle to bottom middle
+  var NS = 'http://www.w3.org/2000/svg';
+  function halfPath(w, h, r, dir) {
+    var o = 1.5, L = o, R = w - o, T = o, B = h - o, cx = w / 2; r = Math.max(0, r - o);
+    if (dir > 0) return 'M' + cx + ' ' + T + 'H' + (R - r) + 'A' + r + ' ' + r + ' 0 0 1 ' + R + ' ' + (T + r) + 'V' + (B - r) + 'A' + r + ' ' + r + ' 0 0 1 ' + (R - r) + ' ' + B + 'H' + cx;
+    return 'M' + cx + ' ' + T + 'H' + (L + r) + 'A' + r + ' ' + r + ' 0 0 0 ' + L + ' ' + (T + r) + 'V' + (B - r) + 'A' + r + ' ' + r + ' 0 0 0 ' + (L + r) + ' ' + B + 'H' + cx;
+  }
+  function drawTraces() {
+    document.querySelectorAll('.benefit').forEach(function (card) {
+      var w = card.offsetWidth, h = card.offsetHeight;
+      if (!w || !h) return;
+      var r = parseFloat(getComputedStyle(card).borderTopLeftRadius) || 0;
+      var svg = card.querySelector('.trace');
+      if (!svg) {
+        svg = document.createElementNS(NS, 'svg'); svg.setAttribute('class', 'trace'); svg.setAttribute('aria-hidden', 'true');
+        [1, -1].forEach(function () { var p = document.createElementNS(NS, 'path'); p.setAttribute('pathLength', '1'); svg.appendChild(p); });
+        card.appendChild(svg);
+      }
+      svg.setAttribute('viewBox', '0 0 ' + w + ' ' + h);
+      var ps = svg.querySelectorAll('path');
+      ps[0].setAttribute('d', halfPath(w, h, r, 1));
+      ps[1].setAttribute('d', halfPath(w, h, r, -1));
+    });
+  }
+  drawTraces();
+  window.addEventListener('resize', function () { drawTraces(); movePill(true); });
+  if (document.fonts && document.fonts.ready) document.fonts.ready.then(function () { drawTraces(); movePill(true); });
+  tabs.forEach(function (t) { t.addEventListener('click', function () { requestAnimationFrame(drawTraces); }); });
+
+
+  // Copy support email to clipboard with a small toast
+  var toast = document.getElementById('toast'), toastTimer;
+  function showToast(msg) {
+    toast.innerHTML = '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg>' + msg;
+    toast.classList.add('show');
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(function () { toast.classList.remove('show'); }, 2200);
+  }
+  function copyText(text) {
+    if (navigator.clipboard && window.isSecureContext) return navigator.clipboard.writeText(text);
+    return new Promise(function (resolve, reject) {
+      var ta = document.createElement('textarea'); ta.value = text; ta.setAttribute('readonly', '');
+      ta.style.position = 'fixed'; ta.style.opacity = '0'; document.body.appendChild(ta); ta.select();
+      try { document.execCommand('copy') ? resolve() : reject(); } catch (e) { reject(e); }
+      document.body.removeChild(ta);
+    });
+  }
+  document.querySelectorAll('[data-copy]').forEach(function (el) {
+    el.addEventListener('click', function (e) {
+      e.preventDefault();
+      copyText(el.dataset.copy).then(function () { showToast('Copied to clipboard'); },
+        function () { location.href = el.href; });
+    });
+  });
+
+
+  // Clicking anywhere in an open FAQ answer closes it (unless the visitor is selecting text)
+  document.querySelectorAll('.faq details .a').forEach(function (a) {
+    a.addEventListener('click', function () {
+      var sel = window.getSelection && window.getSelection().toString();
+      if (sel) return;
+      a.closest('details').open = false;
+    });
+  });
+
+
+  // Hero parallax: only the soft green glows drift down while the hero is on screen
+  (function () {
+    if (window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    var hero = document.querySelector('.hero-card');
+    var glow = document.querySelector('.hero-glow');
+    if (!hero || !glow) return;
+    var ticking = false;
+    function update() {
+      ticking = false;
+      var y = Math.max(0, Math.min(window.scrollY, hero.offsetTop + hero.offsetHeight));
+      glow.style.setProperty('--py', (y * 0.5).toFixed(1) + 'px');
+    }
+    window.addEventListener('scroll', function () { if (!ticking) { ticking = true; requestAnimationFrame(update); } }, { passive: true });
+    update();
+  })();
+
+
+  // Confetti burst: once the date highlight finishes, every piece shoots up from the bottom and lands in its spot
+  (function () {
+    if (!Element.prototype.animate) return;
+    if (window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    var hero = document.querySelector('.hero-card');
+    var bits = Array.prototype.slice.call(document.querySelectorAll('.confetti i, .mee-cf'));
+    if (!hero || !bits.length) return;
+    var START = 3600; // ms: highlight starts at 2400 + 450 and sweeps for 800
+    var o = hero.getBoundingClientRect();
+    var oy = o.bottom + 20; // launch from just below the hero's bottom edge
+    bits.forEach(function (b, i) {
+      var r = b.getBoundingClientRect();
+      var cx = r.left + r.width / 2;
+      // each piece launches from below, pulled a little toward the centre so it fans out as it rises
+      var ox = cx + (o.left + o.width / 2 - cx) * 0.35 + ((i * 53) % 60 - 30);
+      var dx = ox - cx, dy = oy - (r.top + r.height / 2);
+      var spin = (i % 2 ? -1 : 1) * (360 + (i * 47) % 360);
+      b.animate([
+        { translate: dx + 'px ' + dy + 'px', scale: 0, rotate: spin + 'deg', opacity: 0 },
+        { opacity: 1, scale: 1.3, offset: 0.1 },
+        { translate: '0px 0px', scale: 1, rotate: '0deg', opacity: 1 }
+      ], {
+        duration: 900 + (i * 61) % 400,
+        delay: START + (i * 23) % 140,
+        easing: 'cubic-bezier(.12,.85,.3,1.08)',
+        fill: 'backwards'
+      });
+    });
+  })();
+
+
+  // Size the QR code to match the How to switch block, top to bottom
+  (function () {
+    var qr = document.querySelector('.qr-big'), sw = document.querySelector('.switch-row .switch');
+    if (!qr || !sw) return;
+    function fit() {
+      if (getComputedStyle(qr).display === 'none') return;
+      var h = Math.round(sw.getBoundingClientRect().height);
+      qr.style.width = qr.style.height = h + 'px';
+    }
+    fit();
+    window.addEventListener('resize', fit);
+    if (document.fonts && document.fonts.ready) document.fonts.ready.then(fit);
+  })();
+
+
+  // "Download the app": on phones, use MeeBoss's OneLink, which opens the app if it's installed
+  // (iOS universal link / Android app link) and otherwise goes to the App Store on iOS or Google Play on Android.
+  // On desktop it scrolls to How to switch, where the QR code is.
+  (function () {
+    var btn = document.getElementById('get-app');
+    if (!btn) return;
+    var ua = navigator.userAgent || '';
+    var isIOS = /iPhone|iPad|iPod/.test(ua) || (/Macintosh/.test(ua) && navigator.maxTouchPoints > 1);
+    var isAndroid = /Android/.test(ua);
+    if (isIOS || isAndroid) btn.href = 'https://meeboss.onelink.me/kIQv/';
+  })();
+
+  // Countdown chip
+  var target = new Date('2026-12-17T00:00:00');
+  var days = Math.ceil((target - new Date()) / 86400000);
+  var cdText = days > 1 ? days + ' days until web login ends' : days === 1 ? 'Web login ends tomorrow' : 'MeeBoss now lives in the app';
+  document.querySelectorAll('.cd-text').forEach(function (el) { el.textContent = cdText; });
+
+  // Store links: forward the entry-point tags (utm_*, side) so installs are attributed.
+  // TODO: replace store URLs with AppsFlyer OneLink once it's set up for this page.
+  var pass = ['utm_source', 'utm_medium', 'utm_campaign', 'utm_content', 'side'];
+  document.querySelectorAll('[data-store]').forEach(function (a) {
+    var u = new URL(a.href);
+    pass.forEach(function (k) { if (params.get(k)) u.searchParams.set(k, params.get(k)); });
+    a.href = u.toString();
+  });
+})();
+</script>
+</body>
+</html>
