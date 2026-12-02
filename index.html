@@ -5,6 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>MeeBoss is going app-only</title>
 <meta name="description" content="MeeBoss is switching to mobile-app-only on December 17th. Same account, same login.">
+<meta name="referrer" content="strict-origin-when-cross-origin">
 <link rel="icon" href="https://meeboss.com/employer/favicon.ico">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -418,7 +419,8 @@
   .switch-row { align-items: stretch; }
   /* QR matches the height of the How to switch block, top to bottom */
   .qr-big { flex: none; width: 200px; height: 200px; align-self: center; position: relative; }
-  .qr-big img { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+  .qr-big img, .qr-big canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+  .qr-big canvas { background: #fff; border-radius: 12px; padding: 6px; box-sizing: border-box; }
   .qr-big span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
   /* Store badges side by side at the bottom of the hero */
   .hero-badges { display: flex; justify-content: center; gap: 14px; margin-top: 32px; }
@@ -458,7 +460,7 @@
   <div class="wrap">
     <img src="assets/MeeBoss_Wordmark_Horizontal_WhiteBrighter.svg" alt="MeeBoss" width="490" height="92">
     <span class="eyebrow"><span class="dot"></span><span class="cd-text">Web login ends December 17</span></span>
-    <a class="btn" id="get-app" href="#switch">Download the app</a>
+    <a class="btn" id="get-app" data-placement="nav_cta" href="#switch">Download the app</a>
   </div>
 </header>
 
@@ -494,8 +496,8 @@
           <h1 class="intro"><span class="mee"><i class="mee-cf" aria-hidden="true"></i><span class="w lay" style="--t:100ms">MeeBoss</span></span> <span class="w lay" style="--t:420ms">is</span> <span class="w lay" style="--t:540ms">switching</span> <span class="w lay" style="--t:850ms">to</span> <span class="nw lg"><span class="w em" style="--t:1050ms">mobile-</span><span class="w em" style="--t:1400ms">app-</span><span class="w em" style="--t:1750ms">only</span></span> <span class="nw"><span class="w lay" style="--t:2200ms">on</span>&nbsp;<span class="w hl" style="--t:2400ms"><span class="t">December&nbsp;17th.</span></span></span></h1>
           <p class="sub">Get better matches with every interaction, faster setup, and quicker access to your first conversation via the app.</p>
           <div class="hero-badges">
-            <a data-store="ios" href="https://apps.apple.com/app/id6736644560"><img src="assets/appstore.svg" alt="Download on the App Store" width="232" height="68"></a>
-            <a data-store="android" href="https://play.google.com/store/apps/details?id=com.twl.meeboss"><img src="assets/googleplay.svg" alt="Get it on Google Play" width="232" height="68"></a>
+            <a data-store="ios" data-placement="hero_badge_ios" href="https://apps.apple.com/app/id6736644560"><img src="assets/appstore.svg" alt="Download on the App Store" width="232" height="68"></a>
+            <a data-store="android" data-placement="hero_badge_android" href="https://play.google.com/store/apps/details?id=com.twl.meeboss"><img src="assets/googleplay.svg" alt="Get it on Google Play" width="232" height="68"></a>
           </div>
         </div>
       </div>
@@ -506,14 +508,14 @@
   <section id="switch">
     <div class="wrap">
       <div class="switch-row">
-        <div class="qr-big">
-          <img src="assets/web_app_transfer_QR.svg" alt="QR code to download the MeeBoss app" width="200" height="200">
+        <div class="qr-big" id="af_qr_code" data-placement="switch_qr" role="img" aria-label="QR code to download the MeeBoss app">
+          <img id="af_qr_fallback" src="assets/web_app_transfer_QR.svg" alt="" width="200" height="200">
           <span>Scan to download</span>
         </div>
           <div class="switch">
             <h2>How to switch?</h2>
             <ol>
-              <li><span>Download MeeBoss on your mobile device from the <a data-store="ios" href="https://apps.apple.com/app/id6736644560">App Store</a> or <a data-store="android" href="https://play.google.com/store/apps/details?id=com.twl.meeboss">Google Play</a>.</span></li>
+              <li><span>Download MeeBoss on your mobile device from the <a data-store="ios" data-placement="switch_steps_ios" href="https://apps.apple.com/app/id6736644560">App Store</a> or <a data-store="android" data-placement="switch_steps_android" href="https://play.google.com/store/apps/details?id=com.twl.meeboss">Google Play</a>.</span></li>
               <li><span>Log in with the same email or account you use today.</span></li>
               <li><span>Turn on notifications so you never miss a match or a message.</span></li>
             </ol>
@@ -586,13 +588,657 @@
     <span><a href="https://meeboss.com">meeboss.com</a></span>
   </div>
 </footer>
+<script src="https://onelinksmartscript.appsflyer.com/onelink-smart-script-latest.js"></script>
 
 <script>
 (function () {
+  'use strict';
+  var DEFAULTS = {
+    oneLinkURL: 'https://meeboss.onelink.me/kIQv/',
+    storeUrls: {
+      ios: 'https://apps.apple.com/app/id6736644560',
+      android: 'https://play.google.com/store/apps/details?id=com.twl.meeboss'
+    },
+    analyticsUrl: '',
+    dataLayerName: 'dataLayer',
+    debugParam: 'mb_debug',
+    forwardClickIds: false,
+    desktopBadgesViaOneLink: true,
+    pid: {
+      byFrom: { linkedin_job: 'linkedin_job', linkedin: 'linkedin_job' },
+      byUtmSource: {},
+      fallback: 'unknown'
+    },
+    sources: {
+      linkedin_job: { sourceClass: 'earned', channel: 'social', side: 'job-seeking', expectsJob: true },
+      linkedin: { sourceClass: 'earned', channel: 'social', side: 'job-seeking', expectsJob: true },
+      email: { sourceClass: 'owned', channel: 'email', side: '', expectsJob: false },
+      push: { sourceClass: 'owned', channel: 'push', side: '', expectsJob: false }
+    },
+    utmKeys: ['utm_source', 'utm_medium', 'utm_campaign', 'utm_content', 'utm_term', 'utm_id'],
+    clickIdKeys: ['gclid', 'gbraid', 'wbraid', 'dclid', 'fbclid', 'ttclid', 'msclkid',
+      'twclid', 'epik', 'sccid', 'irclickid', 'yclid', 'li_fat_id'],
+    storage: {
+      context: 'mb_ctx_v1',
+      entryQuery: 'mb_entryq_v1',
+      clicks: 'mb_clicks_v1',
+      sent: 'mb_sent_v1',
+      outbox: 'mb_outbox_v1',
+      session: 'mb_sid_v1'
+    },
+    limits: { text: 100, token: 64, clickId: 200, outbox: 40, sent: 200, keepEvents: 50 }
+  };
+
+  var CFG = merge(DEFAULTS, window.MB_CONFIG || {});
   var SIDES = ['hiring', 'job-seeking'];
+
+  function merge(base, over) {
+    var out = {}, k;
+    for (k in base) if (has(base, k)) out[k] = base[k];
+    for (k in over) if (has(over, k)) {
+      out[k] = isPlainObject(out[k]) && isPlainObject(over[k]) ? merge(out[k], over[k]) : over[k];
+    }
+    return out;
+  }
+  function isPlainObject(v) {
+    return !!v && typeof v === 'object' && Object.prototype.toString.call(v) === '[object Object]';
+  }
+  function has(o, k) { return Object.prototype.hasOwnProperty.call(o, k); }
+  function nowMs() { return Date.now ? Date.now() : new Date().getTime(); }
+
+  function text(v, max) {
+    if (v === null || v === undefined) return '';
+    var s = String(v).replace(/[\u0000-\u001f\u007f]/g, '').trim();
+    return s.length > max ? s.slice(0, max) : s;
+  }
+
+  function token(v) {
+    var s = text(v, CFG.limits.token);
+    return /^[A-Za-z0-9._-]{1,64}$/.test(s) ? s : '';
+  }
+  function randHex(bytes) {  
+    var a = new Uint8Array(bytes), i, s = '';
+    var c = window.crypto || window.msCrypto;
+    if (c && c.getRandomValues) c.getRandomValues(a);
+    else for (i = 0; i < a.length; i++) a[i] = Math.floor(Math.random() * 256);
+    for (i = 0; i < a.length; i++) s += ('0' + a[i].toString(16)).slice(-2);
+    return s;
+  }
+  function uid(prefix, bytes) { return prefix + randHex(bytes || 9); }
+  function ls() { try { return window.localStorage; } catch (e) { return null; } }
+  function ss() { try { return window.sessionStorage; } catch (e) { return null; } }
+  function readJSON(store, key) {
+    try { var raw = store && store.getItem(key); return raw ? JSON.parse(raw) : null; } catch (e) { return null; }
+  }
+  function writeJSON(store, key, value) {
+    try { if (store) store.setItem(key, JSON.stringify(value)); } catch (e) { /* private mode, quota */ }
+  }
+  function readText(store, key) {
+    try { return (store && store.getItem(key)) || ''; } catch (e) { return ''; }
+  }
+  function writeText(store, key, value) {
+    try { if (store) store.setItem(key, value); } catch (e) { /* ignore */ }
+  }
+  function debug() {
+    try { return new URLSearchParams(location.search).get(CFG.debugParam) === '1'; } catch (e) { return false; }
+  }
+  function toMs(v) {
+    var n = parseInt(v, 10), now = nowMs();
+    if (!isFinite(n) || n <= 0) return 0;
+    if (n < 1e12) n *= 1000;                     
+    if (n > now + 86400000) return 0;            
+    if (n < now - 90 * 86400000) return 0;
+    return n;
+  }
+
+  /* ------------------------------------------------- entering environment -- */
+
+  function detectPlatform() {
+    var ua = navigator.userAgent || '';
+    if (/iPhone|iPad|iPod/.test(ua) || (/Macintosh/.test(ua) && navigator.maxTouchPoints > 1)) return 'ios';
+    if (/Android/.test(ua)) return 'android';
+    if (/Windows|Macintosh|Linux|CrOS/.test(ua)) return 'desktop';
+    return 'unknown';
+  }
+
+  function detectTraffic() {
+    var ua = navigator.userAgent || '';
+    if (navigator.webdriver) return 'bot';
+    if (/(facebookexternalhit|linkedinbot|twitterbot|slackbot|discordbot|telegrambot|whatsapp|pinterest|skypeuripreview|embedly|quora link preview|outbrain|vkshare|w3c_validator|google-inspectiontool|googleother|applebot)/i.test(ua)) return 'preview';
+    if (/(bot|crawler|spider|slurp|bingpreview|headless|phantom|selenium|puppeteer|playwright|lighthouse|gtmetrix|pingdom|uptimerobot|ahrefs|semrush|mj12|dotbot|petalbot|yandex|baidu|facebot)/i.test(ua)) return 'bot';
+    if (new URLSearchParams(location.search).get('mb_preview') === '1') return 'preview';
+    return 'human';
+  }
+
+  function detectPrivacy() {
+    if (navigator.globalPrivacyControl === true) return 'restricted';
+    if (navigator.doNotTrack === '1' || window.doNotTrack === '1' || navigator.msDoNotTrack === '1') return 'restricted';
+    return 'standard';
+  }
+
+  function sessionId() {
+    var s = ss();
+    var id = readText(s, CFG.storage.session);
+    if (!/^s_[a-f0-9]{8,32}$/.test(id)) { id = uid('s_', 8); writeText(s, CFG.storage.session, id); }
+    return id;
+  }
+
+  function referrerInfo() {
+    var host = '', path = '';
+    try {
+      if (document.referrer) {
+        var u = new URL(document.referrer);
+        host = u.hostname;
+        path = u.pathname || '';
+      }
+    } catch (e) { /* malformed referrer */ }
+    if (!host) return { host: '', type: 'none' };
+    if (host === location.hostname) return { host: 'self', type: 'self' };
+    if (/(^|\.)linkedin\.com$/i.test(host)) return { host: host, type: /^\/jobs/.test(path) ? 'linkedin_jobs' : 'linkedin' };
+    return { host: host, type: 'external' };
+  }
+
+  function rawQuery() {
+    var q = location.search || '';
+    if (window.MB_TAG) q += '&' + String(window.MB_TAG).replace(/^\?/, '');
+    return q;
+  }
+
+  function parseEntry(q) {
+    var qs, e, i, v;
+    try { qs = new URLSearchParams(q || ''); } catch (err) { qs = new URLSearchParams(''); }
+    e = { utm: {}, clicks: {}, tags: false };
+    for (i = 0; i < CFG.utmKeys.length; i++) {
+      v = text(qs.get(CFG.utmKeys[i]), CFG.limits.text);
+      if (v) { e.utm[CFG.utmKeys[i].slice(4)] = v; e.tags = true; }
+    }
+    for (i = 0; i < CFG.clickIdKeys.length; i++) {
+      v = text(qs.get(CFG.clickIdKeys[i]), CFG.limits.clickId);
+      if (v) { e.clicks[CFG.clickIdKeys[i]] = v; e.tags = true; }
+    }
+    e.fromRaw = text(qs.get('from'), 64);
+    e.from = e.fromRaw ? e.fromRaw.toLowerCase() : '';
+    if (e.from) e.tags = true;
+    e.jobId = token(qs.get('job_id'));
+    e.jobIdInvalid = !!qs.get('job_id') && !e.jobId;
+    if (e.jobId) e.tags = true;
+    e.mkt = token(qs.get('mkt')) || token(qs.get('marketing_code'));
+    if (e.mkt) e.tags = true;
+    e.wave = token(qs.get('campaign_wave')) || token(qs.get('wave'));
+    e.creative = token(qs.get('creative')) || token(qs.get('creative_id'));
+    e.sourcePlacement = token(qs.get('placement'));
+    e.side = token(qs.get('side'));
+    if (SIDES.indexOf(e.side) === -1) e.side = '';
+    e.journeyId = token(qs.get('mb_journey'));
+    if (!/^j_[a-f0-9]{16,32}$/.test(e.journeyId)) e.journeyId = '';   // only our own format
+    e.entryTs = toMs(qs.get('mb_entry_ts'));
+    return e;
+  }
+
+  function fingerprint(e) {
+    return [e.from, e.utm.source, e.utm.medium, e.utm.campaign, e.utm.content,
+      e.utm.term, e.utm.id, e.jobId, e.mkt].join('|');
+  }
+
+  function buildContext() {
+    var sid = sessionId();
+    var stored = readJSON(ls(), CFG.storage.context);
+    var entry = parseEntry(rawQuery());
+    var restored = '';
+
+    if (!entry.tags) {
+      var mirror = readText(ss(), CFG.storage.entryQuery);
+      if (mirror && (!entry.journeyId || !stored || stored.journey_id === entry.journeyId)) {
+        var again = parseEntry(mirror);
+        if (again.tags) { entry = again; restored = 'session_mirror'; }
+      }
+    } else {
+      writeText(ss(), CFG.storage.entryQuery, rawQuery().slice(0, 2000));
+    }
+
+    var fp = fingerprint(entry);
+    var reuse = !!stored && (stored.fingerprint === fp || (!entry.tags && stored.session === sid));
+    var journeyId = entry.journeyId || (reuse && stored.journey_id) || uid('j_', 12);
+    var entryTs = entry.entryTs || (reuse && stored.entry_ts) || nowMs();
+    if (entry.journeyId && stored && stored.journey_id === entry.journeyId && stored.entry_ts) entryTs = stored.entry_ts;
+    var qrInstance = stored && stored.qr_instance && (reuse || stored.journey_id === journeyId)
+      ? stored.qr_instance
+      : uid('qr_', 8);
+
+    var src = CFG.sources[entry.from] || null;
+    var privacy = detectPrivacy();
+    var clickTypes = [];
+    var clickValues = {};
+    for (var ck in entry.clicks) if (has(entry.clicks, ck)) { clickTypes.push(ck); clickValues[ck] = entry.clicks[ck]; }
+    if (privacy !== 'restricted' && !clickTypes.length) {
+      var storedClicks = readJSON(ss(), CFG.storage.clicks);
+      if (storedClicks && storedClicks.journey_id === journeyId && storedClicks.values) {
+        for (var sk in storedClicks.values) if (has(storedClicks.values, sk)) {
+          clickTypes.push(sk);
+          clickValues[sk] = storedClicks.values[sk];
+        }
+      }
+    }
+    var pid = (entry.from && CFG.pid.byFrom[entry.from]) ||
+      (entry.utm.source && CFG.pid.byUtmSource[entry.utm.source]) ||
+      CFG.pid.fallback;
+    var campaign = entry.utm.campaign || entry.mkt || '';   
+    var channel = entry.utm.medium || (src && src.channel) || '';
+    var ad = entry.utm.content || '';
+    var adSet = entry.utm.term || '';
+    var destinationType = entry.jobId ? 'job' : (src && src.expectsJob ? 'job' : 'none');
+    var hasTags = entry.tags || clickTypes.length > 0;
+
+    var status, reason = '';
+    if (entry.jobIdInvalid) { status = 'partial'; reason = 'invalid_job_token'; }
+    else if (destinationType === 'job' && !entry.jobId) { status = 'partial'; reason = 'job_token_missing'; }
+    else if (entry.jobId) { status = 'resolved'; }
+    else if (entry.from && !src) { status = 'partial'; reason = 'unmapped_from'; }
+    else if (hasTags) { status = 'resolved'; }
+    else { status = 'none'; reason = 'no_entry_tags'; }
+
+    var sourceClass = clickTypes.length ? 'paid'
+      : (src && src.sourceClass) || (hasTags ? 'unknown' : 'direct');
+
+    var ref = referrerInfo();
+    var ctx = {
+      schema: 1,
+      journey_id: journeyId,
+      entry_time_ms: entryTs,
+      entry_age_ms: nowMs() - entryTs,
+      landing_path: location.pathname,
+      referrer_host: ref.host,
+      referrer_type: ref.type,
+      session_id: sid,
+      page_view_id: uid('pv_', 8),
+      platform: detectPlatform(),
+      traffic_class: detectTraffic(),
+      privacy_mode: privacy,
+      from: entry.from,
+      from_raw: entry.fromRaw,
+      from_known: !!(entry.from && src),
+      source_class: sourceClass,
+      pid: pid,
+      campaign: campaign,
+      channel: channel,
+      ad: ad,
+      ad_set: adSet,
+      campaign_wave: entry.wave,
+      creative_id: entry.creative,
+      source_placement: entry.sourcePlacement,
+      placement: '',
+      utm: entry.utm,
+      click_id_types: clickTypes,
+      click_ids: privacy === 'restricted' ? {} : clickValues,
+      click_ids_withheld: privacy === 'restricted' && clickTypes.length > 0,
+      destination_type: destinationType,
+      destination_token: entry.jobId,
+      context_status: status,
+      failure_reason: reason,
+      side: entry.side || (src && src.side) || 'hiring',
+      entry_restored: restored,
+      qr_instance: qrInstance,
+      fingerprint: fp
+    };
+
+    writeJSON(ls(), CFG.storage.context, {
+      journey_id: ctx.journey_id,
+      entry_ts: ctx.entry_time_ms,
+      fingerprint: fp,
+      session: sid,
+      qr_instance: qrInstance
+    });
+    if (privacy !== 'restricted' && clickTypes.length) {
+      writeJSON(ss(), CFG.storage.clicks, { journey_id: ctx.journey_id, values: clickValues });
+    }
+    return ctx;
+  }
+
+  var ctx = buildContext();
+
+  function ensureUrlContext() {
+    try {
+      var u = new URL(location.href);
+      if (u.searchParams.get('mb_journey') !== ctx.journey_id) u.searchParams.set('mb_journey', ctx.journey_id);
+      if (u.searchParams.get('mb_entry_ts') !== String(Math.floor(ctx.entry_time_ms / 1000))) {
+        u.searchParams.set('mb_entry_ts', String(Math.floor(ctx.entry_time_ms / 1000)));
+      }
+      for (var i = 0; i < CFG.clickIdKeys.length; i++) u.searchParams.delete(CFG.clickIdKeys[i]);
+      if (!ctx.entry_restored) {
+        writeText(ss(), CFG.storage.entryQuery, u.search.replace(/^\?/, '').slice(0, 2000));
+      }
+      history.replaceState(history.state, '', u.toString());
+    } catch (e) { /* history API unavailable or rate limited */ }
+  }
+  ensureUrlContext();
+
+  var SINGLETON = {
+    landing_shown: 1,
+    context_resolved: 1,
+    context_failed: 1,
+    consent_restricted: 1,
+    journey_restored: 1,
+    qr_rendered: 1,
+    qr_failed: 1,
+    af_slot_unavailable: 1
+  };
+
+  var sentKeys = readJSON(ss(), CFG.storage.sent) || [];
+  var outbox = readJSON(ls(), CFG.storage.outbox) || [];
+  var events = [];
+
+  function basePayload() {
+    var p = {
+      schema: 1,
+      journey_id: ctx.journey_id,
+      entry_time_ms: ctx.entry_time_ms,
+      entry_age_ms: nowMs() - ctx.entry_time_ms,
+      landing_path: ctx.landing_path,
+      referrer_host: ctx.referrer_host,
+      referrer_type: ctx.referrer_type,
+      session_id: ctx.session_id,
+      page_view_id: ctx.page_view_id,
+      platform: ctx.platform,
+      traffic_class: ctx.traffic_class,
+      privacy_mode: ctx.privacy_mode,
+      from: ctx.from || null,
+      from_raw: ctx.from_raw || null,
+      from_known: ctx.from_known,
+      source_class: ctx.source_class,
+      pid: ctx.pid,
+      campaign: ctx.campaign || null,
+      channel: ctx.channel || null,
+      ad: ctx.ad || null,
+      ad_set: ctx.ad_set || null,
+      campaign_wave: ctx.campaign_wave || null,
+      creative_id: ctx.creative_id || null,
+      source_placement: ctx.source_placement || null,
+      placement: ctx.placement || null,
+      context_status: ctx.context_status,
+      destination_type: ctx.destination_type,
+      destination_token: ctx.destination_token || null,
+      utm_source: ctx.utm.source || null,
+      utm_medium: ctx.utm.medium || null,
+      utm_campaign: ctx.utm.campaign || null,
+      utm_content: ctx.utm.content || null,
+      utm_term: ctx.utm.term || null,
+      utm_id: ctx.utm.id || null,
+      has_click_id: ctx.click_id_types.length > 0,
+      click_id_types: ctx.click_id_types,
+      click_ids_withheld: ctx.click_ids_withheld
+    };
+    if (CFG.forwardClickIds && ctx.privacy_mode !== 'restricted') {
+      for (var k in ctx.click_ids) if (has(ctx.click_ids, k)) p[k] = ctx.click_ids[k];
+    }
+    return p;
+  }
+
+  function idempotencyKey(name, env) {
+    if (name === 'qr_rendered' || name === 'qr_failed') {
+      return ['1', name, env.journey_id, env.link_instance || ''].join('|');
+    }
+    if (name === 'af_slot_unavailable') {
+      return ['1', name, env.journey_id, env.placement || '', env.failure_reason || ''].join('|');
+    }
+    if (SINGLETON[name]) return ['1', name, env.journey_id].join('|');
+    return ['1', name, env.event_id].join('|');
+  }
+
+  function track(name, props) {
+    var env = basePayload(), k;
+    env.event = name;
+    env.event_id = uid('e_', 12);
+    env.event_time_ms = nowMs();
+    env.event_time = new Date(env.event_time_ms).toISOString();
+    if (props) for (k in props) if (has(props, k)) {
+      if (k === 'key') continue;            
+      env[k] = props[k];
+    }
+    env.idempotency_key = idempotencyKey(name, env);
+
+    if (SINGLETON[name]) {
+      if (sentKeys.indexOf(env.idempotency_key) !== -1) return null;
+      sentKeys.push(env.idempotency_key);
+      if (sentKeys.length > CFG.limits.sent) sentKeys = sentKeys.slice(-CFG.limits.sent);
+      writeJSON(ss(), CFG.storage.sent, sentKeys);
+    }
+
+    events.push(env);
+    if (events.length > CFG.limits.keepEvents) events.shift();
+
+    try {
+      var dl = window[CFG.dataLayerName];
+      if (!dl) dl = window[CFG.dataLayerName] = [];
+      dl.push({ event: 'mb_' + name, mb_event: env });
+    } catch (e) { /* ignore */ }
+
+    send(env);
+    if (debug()) { try { console.debug('[mb]', name, env); } catch (e2) { /* ignore */ } }
+    return env;
+  }
+
+  function send(env) {
+    var url = CFG.analyticsUrl;
+    if (!url) return;
+    var body;
+    try { body = JSON.stringify(env); } catch (e) { return; }
+
+    try {
+      if (document.visibilityState === 'hidden' && navigator.sendBeacon) {
+        var blob = new Blob([body], { type: 'text/plain;charset=UTF-8' });
+        if (navigator.sendBeacon(url, blob)) return;
+      }
+    } catch (e) { /* fall through to fetch */ }
+
+    try {
+      fetch(url, {
+        method: 'POST',
+        mode: 'cors',
+        credentials: 'omit',
+        keepalive: true,
+        headers: { 'Content-Type': 'text/plain;charset=UTF-8' },
+        body: body
+      }).catch(function () { enqueue(env); });
+    } catch (e) { enqueue(env); }
+  }
+
+  function enqueue(env) {
+    env.attempts = (env.attempts || 0) + 1;
+    if (env.attempts > 3) return;                 // bounded: never grow forever
+    outbox.push(env);
+    if (outbox.length > CFG.limits.outbox) outbox = outbox.slice(-CFG.limits.outbox);
+    writeJSON(ls(), CFG.storage.outbox, outbox);
+  }
+
+  function flushOutbox() {
+    if (!CFG.analyticsUrl || !outbox.length) return;
+    var queue = outbox;
+    outbox = [];
+    writeJSON(ls(), CFG.storage.outbox, outbox);
+    for (var i = 0; i < queue.length; i++) send(queue[i]);
+  }
+
+  var afReady = !!(window.AF_SMART_SCRIPT && typeof window.AF_SMART_SCRIPT.generateOneLinkURL === 'function');
+
+  function generateOneLink(afParameters) {
+    try {
+      var res = window.AF_SMART_SCRIPT.generateOneLinkURL({
+        oneLinkURL: CFG.oneLinkURL,
+        afParameters: afParameters
+      });
+      return (res && res.clickURL) || '';
+    } catch (e) { return ''; }
+  }
+
+  function afCustomParams(placement, instance) {
+    var list = [
+      { paramKey: 'journey_id', keys: [], defaultValue: ctx.journey_id },
+      { paramKey: 'entry_ts', keys: [], defaultValue: String(Math.floor(ctx.entry_time_ms / 1000)) },
+      { paramKey: 'placement', keys: [], defaultValue: placement },
+      { paramKey: 'link_instance', keys: [], defaultValue: instance },
+      { paramKey: 'context_status', keys: [], defaultValue: ctx.context_status },
+      { paramKey: 'app_ctx', keys: [], defaultValue: '1' },
+      { paramKey: 'web_fallback', keys: [], defaultValue: location.origin + location.pathname }
+    ];
+    if (ctx.destination_type === 'job' && ctx.destination_token) {
+      list.push({ paramKey: 'job_id', keys: [], defaultValue: ctx.destination_token });
+    }
+    if (/^[A-Za-z0-9._-]{1,64}$/.test(ctx.from)) list.push({ paramKey: 'from', keys: [], defaultValue: ctx.from });
+    if (ctx.creative_id) list.push({ paramKey: 'creative_id', keys: [], defaultValue: ctx.creative_id });
+    if (ctx.campaign_wave) list.push({ paramKey: 'campaign_wave', keys: [], defaultValue: ctx.campaign_wave });
+    return list;
+  }
+
+  function afParams(placement, instance, custom) {
+    var af = { mediaSource: { keys: [], defaultValue: ctx.pid } };
+    if (ctx.campaign) af.campaign = { keys: [], defaultValue: ctx.campaign };
+    if (ctx.channel) af.channel = { keys: [], defaultValue: ctx.channel };
+    if (ctx.ad) af.ad = { keys: [], defaultValue: ctx.ad };
+    if (ctx.ad_set) af.adSet = { keys: [], defaultValue: ctx.ad_set };
+    if (ctx.destination_token) af.deepLinkValue = { keys: [], defaultValue: ctx.destination_token };
+    af.afSub1 = { keys: [], defaultValue: ctx.journey_id };
+    af.afSub2 = { keys: [], defaultValue: placement };
+    af.afSub3 = { keys: [], defaultValue: instance };
+    if (ctx.creative_id) af.afSub4 = { keys: [], defaultValue: ctx.creative_id };
+    if (ctx.campaign_wave) af.afSub5 = { keys: [], defaultValue: ctx.campaign_wave };
+    if (custom && custom.length) af.afCustom = custom;
+    return af;
+  }
+
+  function verifySlots(url, expected) {
+    var missing = [], u, k;
+    try { u = new URL(url); } catch (e) { return ['unparsable_url']; }
+    for (k in expected) if (has(expected, k) && expected[k] !== null) {
+      var got = u.searchParams.get(k);
+      if (got === null) missing.push(k);
+      else if (got !== String(expected[k])) missing.push(k + ':mismatch');
+    }
+    return missing;
+  }
+
+  function hasParam(url, key) {
+    try { return new URL(url).searchParams.has(key); } catch (e) { return false; }
+  }
+
+  function buildOneLink(placement, instance) {
+    if (!afReady) return { ok: false, reason: 'smart_script_unavailable', slots_ok: false };
+
+    var custom = afCustomParams(placement, instance);
+    var url = generateOneLink(afParams(placement, instance, custom));
+    if (!url) return { ok: false, reason: 'onelink_generation_failed', slots_ok: false };
+    url = withDeepLinkSubs(url, placement, instance);
+
+    var expected = {
+      pid: ctx.pid,
+      af_sub1: ctx.journey_id,
+      af_sub2: placement,
+      af_sub3: instance
+    };
+    if (ctx.campaign) expected.c = ctx.campaign;
+    if (ctx.destination_token) expected.deep_link_value = ctx.destination_token;
+    if (ctx.channel) expected.af_channel = ctx.channel;
+    if (ctx.ad) expected.af_ad = ctx.ad;
+    if (ctx.ad_set) expected.af_adset = ctx.ad_set;
+    if (ctx.creative_id) expected.af_sub4 = ctx.creative_id;
+    if (ctx.campaign_wave) expected.af_sub5 = ctx.campaign_wave;
+    if (ctx.destination_type === 'job' && ctx.destination_token) expected.job_id = ctx.destination_token;
+    expected.deep_link_sub1 = ctx.journey_id;
+    expected.deep_link_sub2 = placement;
+    expected.deep_link_sub3 = instance;
+
+    var missing = verifySlots(url, expected);
+
+
+    var missingCustom = [], i;
+    for (i = 0; i < custom.length; i++) {
+      if (!hasParam(url, custom[i].paramKey)) missingCustom.push(custom[i].paramKey);
+    }
+    var customUnsupported = custom.length > 0 && missingCustom.length === custom.length;
+    if (missingCustom.length && !customUnsupported) missing.push('custom:' + missingCustom.join('+'));
+
+    if (customUnsupported) {
+      track('af_slot_unavailable', {
+        key: placement,
+        placement: placement,
+        link_instance: instance,
+        carrier: 'onelink',
+        slot: 'afCustom',
+        slots_ok: false,
+        failure_reason: 'af_custom_unsupported'
+      });
+      var retry = generateOneLink(afParams(placement, instance, []));
+      if (retry) {
+        url = withDeepLinkSubs(retry, placement, instance);
+        missing = verifySlots(url, expected);
+        missingCustom = [];
+      }
+    }
+
+    if (missing.length) {
+      track('af_slot_unavailable', {
+        key: placement,
+        placement: placement,
+        link_instance: instance,
+        carrier: 'onelink',
+        slot: 'onelink_params',
+        slots_missing: missing.join(','),
+        slots_ok: false,
+        failure_reason: 'slot_missing'
+      });
+    }
+    return {
+      ok: true,
+      url: sanitizeOneLink(url),
+      slots_ok: !customUnsupported && missing.length === 0,
+      slots_missing: missing,
+      reason: ''
+    };
+  }
+
+  function withDeepLinkSubs(url, placement, instance) {
+    try {
+      var u = new URL(url);
+      u.searchParams.set('deep_link_sub1', ctx.journey_id);
+      u.searchParams.set('deep_link_sub2', placement);
+      u.searchParams.set('deep_link_sub3', instance);
+      return u.toString();
+    } catch (e) { return url; }
+  }
+
+  function sanitizeOneLink(url) {
+    try {
+      var u = new URL(url);
+      for (var i = 0; i < CFG.clickIdKeys.length; i++) u.searchParams.delete(CFG.clickIdKeys[i]);
+      return u.toString();
+    } catch (e) { return url; }
+  }
+
+  function withWebFallback(url, target) {
+    if (!target) return url;
+    try {
+      var u = new URL(url);
+      u.searchParams.set('af_web_dp', target);   // store handoff if the template honours it
+      return u.toString();
+    } catch (e) { return url; }
+  }
+
+  function storeFor(os) {
+    return os === 'ios' ? CFG.storeUrls.ios : os === 'android' ? CFG.storeUrls.android : '';
+  }
+
+  function waitForCanvas(root, cb) {
+    var tries = 0;
+    (function poll() {
+      var canvas = null;
+      try { canvas = root.querySelector('canvas'); } catch (e) { /* ignore */ }
+      if (canvas) return cb(true);
+      if (tries++ >= 30) return cb(false);     // ~3s
+      setTimeout(poll, 100);
+    })();
+  }
+
   var tablist = document.getElementById('tablist');
   var tabs = Array.prototype.slice.call(document.querySelectorAll('.tab'));
-
 
   // Move the sliding pill under the selected tab
   var pill = tablist.querySelector('.tab-pill');
@@ -613,7 +1259,6 @@
       t.tabIndex = on ? 0 : -1;
       document.getElementById('panel-' + t.dataset.side).hidden = !on;
     });
-    // Employer-only FAQ items
     document.querySelectorAll('[data-side-only]').forEach(function (el) {
       el.hidden = el.dataset.sideOnly !== side;
     });
@@ -622,7 +1267,7 @@
     if (push) {
       var url = new URL(location.href);
       url.searchParams.set('side', side);
-      history.replaceState(null, '', url);
+      history.replaceState(history.state, '', url);
     }
   }
 
@@ -636,10 +1281,7 @@
     setSide(next.dataset.side, true); next.focus();
   });
 
-  var params = new URLSearchParams(location.search);
-  var initial = params.get('side');
-  // Unknown or missing ?side= defaults to the hiring tab
-  setSide(SIDES.indexOf(initial) !== -1 ? initial : 'hiring', false);
+  setSide(ctx.side, false);
 
 
   // Benefit card border trace: two half-outlines from top middle to bottom middle
@@ -680,10 +1322,10 @@
     clearTimeout(toastTimer);
     toastTimer = setTimeout(function () { toast.classList.remove('show'); }, 2200);
   }
-  function copyText(text) {
-    if (navigator.clipboard && window.isSecureContext) return navigator.clipboard.writeText(text);
+  function copyText(textToCopy) {
+    if (navigator.clipboard && window.isSecureContext) return navigator.clipboard.writeText(textToCopy);
     return new Promise(function (resolve, reject) {
-      var ta = document.createElement('textarea'); ta.value = text; ta.setAttribute('readonly', '');
+      var ta = document.createElement('textarea'); ta.value = textToCopy; ta.setAttribute('readonly', '');
       ta.style.position = 'fixed'; ta.style.opacity = '0'; document.body.appendChild(ta); ta.select();
       try { document.execCommand('copy') ? resolve() : reject(); } catch (e) { reject(e); }
       document.body.removeChild(ta);
@@ -770,18 +1412,201 @@
     if (document.fonts && document.fonts.ready) document.fonts.ready.then(fit);
   })();
 
+  track('page_view', { key: ctx.page_view_id });
 
-  // "Download the app": on phones, use MeeBoss's OneLink, which opens the app if it's installed
-  // (iOS universal link / Android app link) and otherwise goes to the App Store on iOS or Google Play on Android.
-  // On desktop it scrolls to How to switch, where the QR code is.
+  track('landing_shown', {
+    key: ctx.journey_id,
+    onelink_available: afReady,
+    qr_surface: ctx.platform === 'desktop' ? 'qr' : 'cta',
+    entry_restored: ctx.entry_restored || 'no'
+  });
+
+  if (ctx.context_status === 'resolved') {
+    track('context_resolved', { key: ctx.journey_id, context_status: 'resolved' });
+  } else {
+    track('context_failed', {
+      key: ctx.journey_id,
+      context_status: ctx.context_status,
+      failure_reason: ctx.failure_reason || 'no_entry_tags'
+    });
+  }
+  if (ctx.entry_restored) {
+    track('journey_restored', { key: ctx.journey_id, method: ctx.entry_restored });
+  }
+  if (ctx.privacy_mode === 'restricted') {
+    track('consent_restricted', { key: ctx.journey_id, reason: 'gpc_or_dnt', click_ids_withheld: ctx.click_id_types.length > 0 });
+  }
+
   (function () {
     var btn = document.getElementById('get-app');
     if (!btn) return;
-    var ua = navigator.userAgent || '';
-    var isIOS = /iPhone|iPad|iPod/.test(ua) || (/Macintosh/.test(ua) && navigator.maxTouchPoints > 1);
-    var isAndroid = /Android/.test(ua);
-    if (isIOS || isAndroid) btn.href = 'https://meeboss.onelink.me/kIQv/';
+    var placement = btn.getAttribute('data-placement') || 'nav_cta';
+    var instance = uid('li_', 8);
+    var mobile = ctx.platform === 'ios' || ctx.platform === 'android';
+    var handoff = null;
+
+    if (mobile) {
+      handoff = buildOneLink(placement, instance);
+      btn.href = handoff.ok ? withWebFallback(handoff.url, storeFor(ctx.platform)) : CFG.oneLinkURL;
+    } else {
+      btn.href = '#switch';
+    }
+    btn.setAttribute('data-instance', instance);
+
+    btn.addEventListener('click', function () {
+      track('cta_clicked', {
+        key: placement + '|' + instance,
+        placement: placement,
+        link_instance: instance,
+        carrier: mobile && handoff && handoff.ok ? 'onelink' : 'in_page',
+        target: mobile ? 'store' : 'qr_section'
+      });
+      if (!mobile) return;
+      if (handoff && handoff.ok) {
+        track('link_handoff', {
+          key: placement + '|' + instance,
+          placement: placement,
+          link_instance: instance,
+          carrier: 'onelink',
+          handoff_type: 'link',
+          handoff_target: 'app_or_store',
+          os: ctx.platform,
+          context_carried: true,
+          slots_ok: handoff.slots_ok
+        });
+      } else {
+        track('handoff_failed', {
+          key: placement + '|' + instance,
+          placement: placement,
+          link_instance: instance,
+          carrier: 'onelink_template',
+          context_carried: false,
+          failure_reason: (handoff && handoff.reason) || 'onelink_unavailable'
+        });
+      }
+    }, false);
   })();
+
+  document.querySelectorAll('[data-store]').forEach(function (a) {
+    var os = a.getAttribute('data-store');
+    var placement = a.getAttribute('data-placement') || ('store_' + os);
+    var instance = uid('li_', 8);
+    var direct = storeFor(os);
+    var mobileMatch = (os === 'ios' && ctx.platform === 'ios') || (os === 'android' && ctx.platform === 'android');
+    var viaOneLink = mobileMatch || CFG.desktopBadgesViaOneLink;
+    var handoff = null;
+
+    if (viaOneLink) {
+      handoff = buildOneLink(placement, instance);
+      a.href = handoff.ok ? withWebFallback(handoff.url, direct) : direct;
+    } else {
+      a.href = direct;
+    }
+    a.setAttribute('data-instance', instance);
+
+    a.addEventListener('click', function () {
+      var carried = !!(handoff && handoff.ok);
+      var carrier = carried ? 'onelink' : 'store_direct';
+      track('cta_clicked', {
+        key: placement + '|' + instance,
+        placement: placement,
+        link_instance: instance,
+        carrier: carrier,
+        target: 'store',
+        os: os
+      });
+      track('store_handoff', {
+        key: placement + '|' + instance,
+        placement: placement,
+        link_instance: instance,
+        carrier: carrier,
+        os: os,
+        context_carried: carried,
+        handoff_type: carried ? 'deferred' : 'direct_store',
+        handoff_target: 'store',
+        app_installed_unknown: ctx.platform === 'ios' || ctx.platform === 'android',
+        slots_ok: carried ? handoff.slots_ok : false,
+        failure_reason: carried ? '' : ((handoff && handoff.reason) || 'onelink_unavailable')
+      });
+      if (!carried) return;
+      track('link_handoff', {
+        key: placement + '|' + instance,
+        placement: placement,
+        link_instance: instance,
+        carrier: 'onelink',
+        handoff_type: 'link',
+        handoff_target: 'store',
+        os: os,
+        context_carried: true,
+        slots_ok: handoff.slots_ok
+      });
+    }, false);
+  });
+
+  (function () {
+    var host = document.getElementById('af_qr_code');
+    if (!host) return;
+    var placement = host.getAttribute('data-placement') || 'switch_qr';
+    var instance = ctx.qr_instance;
+    var visible = false;
+    try { visible = host.offsetWidth > 0 && getComputedStyle(host).display !== 'none'; } catch (e) { visible = false; }
+    if (!visible) return;                       // phones use the CTAs, no QR to report
+
+    function fallback(reason) {
+      host.setAttribute('data-qr-status', 'fallback');
+      track('qr_failed', {
+        key: placement + '|' + instance,
+        placement: placement,
+        link_instance: instance,
+        carrier: 'static_svg',
+        context_carried: false,
+        failure_reason: reason
+      });
+    }
+
+    if (!afReady) return fallback('smart_script_unavailable');
+
+    var handoff = buildOneLink(placement, instance);
+    if (!handoff.ok) return fallback(handoff.reason);
+
+    try {
+      window.AF_SMART_SCRIPT.displayQrCode('af_qr_code', { codeColor: '#091308', onelinkURL: handoff.url });
+    } catch (e) {
+      return fallback('qr_render_threw');
+    }
+
+    waitForCanvas(host, function (ok) {
+      if (!ok) return fallback('qr_render_failed');
+      var img = document.getElementById('af_qr_fallback');
+      if (img && img.parentNode) img.parentNode.removeChild(img);
+      host.setAttribute('data-qr-status', 'contextual');
+      track('qr_rendered', {
+        key: placement + '|' + instance,
+        placement: placement,
+        link_instance: instance,
+        carrier: 'onelink',
+        context_carried: true,
+        slots_ok: handoff.slots_ok,
+        destination_type: ctx.destination_type
+      });
+    });
+  })();
+
+  flushOutbox();
+  window.addEventListener('pagehide', flushOutbox);
+  if (document.visibilityState === 'visible') {
+    document.addEventListener('visibilitychange', function () {
+      if (document.visibilityState === 'hidden') flushOutbox();
+    });
+  }
+
+  window.MB = {
+    config: CFG,
+    ctx: ctx,
+    events: events,
+    track: track,
+    flush: flushOutbox
+  };
 
   // Countdown chip
   var target = new Date('2026-12-17T00:00:00');
@@ -789,14 +1614,6 @@
   var cdText = days > 1 ? days + ' days until web login ends' : days === 1 ? 'Web login ends tomorrow' : 'MeeBoss now lives in the app';
   document.querySelectorAll('.cd-text').forEach(function (el) { el.textContent = cdText; });
 
-  // Store links: forward the entry-point tags (utm_*, side) so installs are attributed.
-  // TODO: replace store URLs with AppsFlyer OneLink once it's set up for this page.
-  var pass = ['utm_source', 'utm_medium', 'utm_campaign', 'utm_content', 'side'];
-  document.querySelectorAll('[data-store]').forEach(function (a) {
-    var u = new URL(a.href);
-    pass.forEach(function (k) { if (params.get(k)) u.searchParams.set(k, params.get(k)); });
-    a.href = u.toString();
-  });
 })();
 </script>
 </body>
