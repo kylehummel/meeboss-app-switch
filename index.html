@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>MeeBoss is going app-only</title>
-<meta name="description" content="MeeBoss is switching to mobile-app-only on December 17th. Same account, same login.">
+<meta name="description" content="MeeBoss is switching to the mobile app on December 17. Same account, same login.">
 <meta name="referrer" content="strict-origin-when-cross-origin">
 <link rel="icon" href="https://meeboss.com/employer/favicon.ico">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -372,7 +372,7 @@
     -webkit-mask-image: linear-gradient(to bottom, transparent 0, #000 min(calc(var(--py, 0px) * 2), 420px));
             mask-image: linear-gradient(to bottom, transparent 0, #000 min(calc(var(--py, 0px) * 2), 420px));
   }
-  /* Hero headline intro: words rise in at reading pace, mobile-app-only pops, then the date highlight sweeps left to right */
+  /* Hero headline intro: words rise in at reading pace, mobile app pops, then the date highlight sweeps left to right */
   .intro .nw { white-space: nowrap; }
   .intro .w { display: inline-block; animation: wordIn .5s cubic-bezier(.2,.7,.2,1) var(--t) both; }
   .intro .w.em { animation: wordPop .6s cubic-bezier(.2,.7,.2,1) var(--t) both; }
@@ -400,7 +400,7 @@
   @media (prefers-reduced-motion: reduce) {
     .intro .w, .intro .w.em, .intro .hl, .intro .hl .t { animation: none; }
   }
-  /* Opening words are laid down left to right (a wipe), so the mobile-app-only pop stands out */
+  /* Opening words are laid down left to right (a wipe), so the mobile app pop stands out */
   .intro .w.lay { animation: wordLay .38s cubic-bezier(.3,0,.3,1) var(--t) both; }
   @keyframes wordLay {
     from { clip-path: inset(-10% 100% -25% 0); opacity: .2; transform: translateX(-.12em); }
@@ -439,7 +439,7 @@
     :root { --text-2: rgba(255,255,255,.9); --text-3: rgba(255,255,255,.72); }
   }
   /* Phones: headline shrinks with the screen (36px at ~410px wide down to ~26px at 320px) so the
-     December 17th highlight never runs off the edge */
+     December 17 highlight never runs off the edge */
   @media (max-width: 860px) {
     .hero-head h1 { font-size: clamp(24px, calc((100vw - 95px) / 8.7), 36px); }
   }
@@ -493,7 +493,7 @@
           <i style="left:87%;top:59%;background:var(--pink);border-radius:50%;width:7px;height:7px"></i>
         </span>
         <div class="hero-head">
-          <h1 class="intro"><span class="mee"><i class="mee-cf" aria-hidden="true"></i><span class="w lay" style="--t:100ms">MeeBoss</span></span> <span class="w lay" style="--t:420ms">is</span> <span class="w lay" style="--t:540ms">switching</span> <span class="w lay" style="--t:850ms">to</span> <span class="nw lg"><span class="w em" style="--t:1050ms">mobile-</span><span class="w em" style="--t:1400ms">app-</span><span class="w em" style="--t:1750ms">only</span></span> <span class="nw"><span class="w lay" style="--t:2200ms">on</span>&nbsp;<span class="w hl" style="--t:2400ms"><span class="t">December&nbsp;17th.</span></span></span></h1>
+          <h1 class="intro"><span class="mee"><i class="mee-cf" aria-hidden="true"></i><span class="w lay" style="--t:100ms">MeeBoss</span></span> <span class="w lay" style="--t:420ms">is</span> <span class="w lay" style="--t:540ms">switching</span> <span class="w lay" style="--t:850ms">to</span> <span class="nw lg"><span class="w lay" style="--t:1050ms">the</span> <span class="w em" style="--t:1250ms">mobile</span> <span class="w em" style="--t:1550ms">app</span></span> <span class="nw"><span class="w lay" style="--t:1950ms">on</span>&nbsp;<span class="w hl" style="--t:2150ms"><span class="t">December&nbsp;17.</span></span></span></h1>
           <p class="sub">Get better matches with every interaction, faster setup, and quicker access to your first conversation via the app.</p>
           <div class="hero-badges">
             <a data-store="ios" data-placement="hero_badge_ios" href="https://apps.apple.com/app/id6736644560"><img src="assets/appstore.svg" alt="Download on the App Store" width="232" height="68"></a>
