@@ -603,7 +603,9 @@
     dataLayerName: 'dataLayer',
     debugParam: 'mb_debug',
     forwardClickIds: false,
-    desktopBadgesViaOneLink: true,
+    // Desktop OneLink clicks hit the template's web fallback (meeboss.com/employer/home)
+    // and af_web_dp is ignored, so use direct store links on desktop instead.
+    desktopBadgesViaOneLink: false,
     pid: {
       byFrom: { linkedin_job: 'linkedin_job', linkedin: 'linkedin_job' },
       byUtmSource: {},
@@ -1507,6 +1509,7 @@
     a.addEventListener('click', function () {
       var carried = !!(handoff && handoff.ok);
       var carrier = carried ? 'onelink' : 'store_direct';
+      var handoffFailure = viaOneLink && handoff ? handoff.reason : '';
       track('cta_clicked', {
         key: placement + '|' + instance,
         placement: placement,
@@ -1526,7 +1529,7 @@
         handoff_target: 'store',
         app_installed_unknown: ctx.platform === 'ios' || ctx.platform === 'android',
         slots_ok: carried ? handoff.slots_ok : false,
-        failure_reason: carried ? '' : ((handoff && handoff.reason) || 'onelink_unavailable')
+        failure_reason: carried ? '' : handoffFailure
       });
       if (!carried) return;
       track('link_handoff', {
