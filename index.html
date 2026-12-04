@@ -600,6 +600,11 @@
       android: 'https://play.google.com/store/apps/details?id=com.twl.meeboss'
     },
     analyticsUrl: '',
+    // MeeBoss first-party tracking (POST /wapi/commonpoint/add, form-urlencoded).
+    // Set commonPointUrl to '' to disable. Page views use the standard "view-page"
+    // action; other events use commonPointActionPrefix + event name.
+    commonPointUrl: '/wapi/commonpoint/add',
+    commonPointActionPrefix: 'sunset_',
     dataLayerName: 'dataLayer',
     debugParam: 'mb_debug',
     forwardClickIds: false,
@@ -615,7 +620,9 @@
       linkedin_job: { sourceClass: 'earned', channel: 'social', side: 'job-seeking', expectsJob: true },
       linkedin: { sourceClass: 'earned', channel: 'social', side: 'job-seeking', expectsJob: true },
       email: { sourceClass: 'owned', channel: 'email', side: '', expectsJob: false },
-      push: { sourceClass: 'owned', channel: 'push', side: '', expectsJob: false }
+      push: { sourceClass: 'owned', channel: 'push', side: '', expectsJob: false },
+      // Product popup / banner links: utm_source=webproduct, utm_medium=popup|banner
+      webproduct: { sourceClass: 'owned', channel: '', side: '', expectsJob: false }
     },
     utmKeys: ['utm_source', 'utm_medium', 'utm_campaign', 'utm_content', 'utm_term', 'utm_id'],
     clickIdKeys: ['gclid', 'gbraid', 'wbraid', 'dclid', 'fbclid', 'ttclid', 'msclkid',
@@ -626,7 +633,8 @@
       clicks: 'mb_clicks_v1',
       sent: 'mb_sent_v1',
       outbox: 'mb_outbox_v1',
-      session: 'mb_sid_v1'
+      session: 'mb_sid_v1',
+      visitor: 'mb_vid_v1'
     },
     limits: { text: 100, token: 64, clickId: 200, outbox: 40, sent: 200, keepEvents: 50 }
   };
@@ -680,6 +688,47 @@
   }
   function writeText(store, key, value) {
     try { if (store) store.setItem(key, value); } catch (e) { /* ignore */ }
+  }
+  var VISITOR_ID = '';
+  function visitorId() {
+    if (VISITOR_ID) return VISITOR_ID;
+    var store = ls();
+    var id = readText(store, CFG.storage.visitor);
+    if (!/^v_[a-f0-9]{16,32}$/.test(id)) { id = uid('v_', 9); writeText(store, CFG.storage.visitor, id); }
+    VISITOR_ID = id;
+    return id;
+  }
+  function cookieValue(name) {
+    try {
+      var m = document.cookie.match(new RegExp('(?:^|;\\s*)' + name + '=([^;]*)'));
+      return m ? decodeURIComponent(m[1]) : '';
+    } catch (e) { return ''; }
+  }
+  function isAcceptCookie() {
+    var v = cookieValue('en-meeboss-accept-cookie') || cookieValue('de-meeboss-accept-cookie') || '';
+    return v || 0;
+  }
+  function timeZone() {
+    try { return Intl.DateTimeFormat().resolvedOptions().timeZone || ''; } catch (e) { return ''; }
+  }
+  function systemModel() {
+    var ua = navigator.userAgent || '';
+    if (/Windows NT/.test(ua)) return 'Windows';
+    if (/iPhone|iPad|iPod/.test(ua)) return 'iOS';
+    if (/Android/.test(ua)) return 'Android';
+    if (/Macintosh/.test(ua) && navigator.maxTouchPoints > 1) return 'iOS';
+    if (/Macintosh/.test(ua)) return 'Mac';
+    if (/Linux/.test(ua)) return 'Linux';
+    return 'Unknown';
+  }
+  function formEncode(params) {
+    var out = [], k, v;
+    for (k in params) if (has(params, k)) {
+      v = params[k];
+      if (v === null || v === undefined || v === '') continue;
+      out.push(encodeURIComponent(k) + '=' + encodeURIComponent(String(v)));
+    }
+    return out.join('&');
   }
   function debug() {
     try { return new URLSearchParams(location.search).get(CFG.debugParam) === '1'; } catch (e) { return false; }
@@ -807,7 +856,7 @@
       ? stored.qr_instance
       : uid('qr_', 8);
 
-    var src = CFG.sources[entry.from] || null;
+    var src = CFG.sources[entry.from] || CFG.sources[entry.utm.source] || null;
     var privacy = detectPrivacy();
     var clickTypes = [];
     var clickValues = {};
@@ -1015,6 +1064,7 @@
     } catch (e) { /* ignore */ }
 
     send(env);
+    sendCommonPoint(env);
     if (debug()) { try { console.debug('[mb]', name, env); } catch (e2) { /* ignore */ } }
     return env;
   }
@@ -1042,6 +1092,87 @@
         body: body
       }).catch(function () { enqueue(env); });
     } catch (e) { enqueue(env); }
+  }
+
+  // ------------------------------------------------------------------ wapi --
+  // Mirror every event to MeeBoss's first-party tracking endpoint. Unlike the
+  // custom analytics sink above, /wapi/commonpoint/add expects form fields:
+  //   action   = view-page for page views, otherwise <prefix><event>
+  //   p..p6    = queryable dimensions (browser/page URL, journey, placement, ...)
+  //   ext      = URL params + isAcceptCookie (page views), plus mb_event for
+  //              interaction events
+  //   visit_id = anonymous visitor id (localStorage, survives sessions)
+  function commonPointHeaders() {
+    var headers = {
+      'Content-Type': 'application/x-www-form-urlencoded',
+      'X-Client-Platform': (ctx.platform === 'ios' || ctx.platform === 'android') ? 'mweb' : 'web',
+      'X-Client-Region': 'US',
+      'X-Client-Lang': 'en',
+      'X-Client-Timezone': timeZone(),
+      'X-Client-OS-Version': systemModel(),
+      'X-Client-Device-Id': visitorId(),
+      'X-Request-Id': uid('S-', 6)
+    };
+    var csrf = cookieValue('mst');
+    if (csrf) headers['X-Csrf-Token'] = csrf;
+    return headers;
+  }
+
+  function commonPointQuery() {
+    var out = {}, qs;
+    try { qs = new URLSearchParams(rawQuery() || ''); } catch (e) { qs = new URLSearchParams(''); }
+    qs.forEach(function (v, k) { out[k] = v; });
+    out.isAcceptCookie = isAcceptCookie();
+    return out;
+  }
+
+  function commonPointBody(env) {
+    // Page views use the same schema as the web app's global route guard:
+    // p=2 (browser), p2=current URL, p3=source URL, ext=URL params.
+    // UTM params on popup/banner links (utm_source=webproduct,
+    // utm_medium=popup|banner) therefore land in p2 and ext.
+    if (env.event === 'page_view') {
+      return formEncode({
+        action: 'view-page',
+        p: 2,
+        p2: location.href,
+        p3: document.referrer || '',
+        ext: JSON.stringify(commonPointQuery()),
+        visit_id: visitorId()
+      });
+    }
+    // Interaction events keep their page-specific slots, while ext carries the
+    // same URL params plus the full event envelope under mb_event.
+    var ext = commonPointQuery();
+    ext.mb_event = env;
+    return formEncode({
+      action: CFG.commonPointActionPrefix + env.event,
+      p: env.journey_id,
+      p2: env.placement,
+      p3: env.link_instance,
+      p4: env.context_status,
+      p5: env.destination_token,
+      p6: env.platform,
+      ext: JSON.stringify(ext),
+      visit_id: visitorId()
+    });
+  }
+
+  function sendCommonPoint(env) {
+    var url = CFG.commonPointUrl;
+    if (!url) return;
+    var body;
+    try { body = commonPointBody(env); } catch (e) { return; }
+    try {
+      fetch(url, {
+        method: 'POST',
+        mode: 'cors',
+        credentials: 'same-origin',
+        keepalive: true,
+        headers: commonPointHeaders(),
+        body: body
+      }).catch(function () { /* best effort: tracking must never break the page */ });
+    } catch (e) { /* ignore */ }
   }
 
   function enqueue(env) {
