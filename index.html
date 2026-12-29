@@ -613,13 +613,18 @@
     desktopBadgesViaOneLink: false,
     pid: {
       byFrom: { linkedin_job: 'linkedin_job', linkedin: 'linkedin_job' },
-      byUtmSource: {},
+      byUtmSource: {
+        webproduct: 'webproduct',
+        email: 'email',
+        linkedin: 'linkedin_job'
+      },
       fallback: 'unknown'
     },
     sources: {
       linkedin_job: { sourceClass: 'earned', channel: 'social', side: 'job-seeking', expectsJob: true },
       linkedin: { sourceClass: 'earned', channel: 'social', side: 'job-seeking', expectsJob: true },
       email: { sourceClass: 'owned', channel: 'email', side: '', expectsJob: false },
+      'campaign-email': { sourceClass: 'owned', channel: 'email', side: '', expectsJob: false }, 
       push: { sourceClass: 'owned', channel: 'push', side: '', expectsJob: false },
       // Product popup / banner links: utm_source=webproduct, utm_medium=popup|banner
       webproduct: { sourceClass: 'owned', channel: '', side: '', expectsJob: false }
@@ -1219,6 +1224,9 @@
     if (/^[A-Za-z0-9._-]{1,64}$/.test(ctx.from)) list.push({ paramKey: 'from', keys: [], defaultValue: ctx.from });
     if (ctx.creative_id) list.push({ paramKey: 'creative_id', keys: [], defaultValue: ctx.creative_id });
     if (ctx.campaign_wave) list.push({ paramKey: 'campaign_wave', keys: [], defaultValue: ctx.campaign_wave });
+    // Raw source values, so entries without a pid mapping can still be identified.
+    if (ctx.utm.source) list.push({ paramKey: 'utm_source', keys: [], defaultValue: ctx.utm.source });
+    if (ctx.utm.id) list.push({ paramKey: 'utm_id', keys: [], defaultValue: ctx.utm.id });
     return list;
   }
 
@@ -1637,7 +1645,24 @@
     }
     a.setAttribute('data-instance', instance);
 
-    a.addEventListener('click', function () {
+    a.addEventListener('click', function (e) {
+      // Desktop hero badges: a direct store link drops attribution, so send the
+      // visitor to the contextual QR code instead (when the QR is on screen).
+      var qr = document.getElementById('af_qr_code');
+      if (ctx.platform === 'desktop' && !viaOneLink && placement.indexOf('hero_badge') === 0 &&
+          !(e.metaKey || e.ctrlKey || e.shiftKey) && qr && qr.offsetWidth > 0) {
+        e.preventDefault();
+        document.getElementById('switch').scrollIntoView();
+        track('cta_clicked', {
+          key: placement + '|' + instance,
+          placement: placement,
+          link_instance: instance,
+          carrier: 'in_page',
+          target: 'qr_section',
+          os: os
+        });
+        return;
+      }
       var carried = !!(handoff && handoff.ok);
       var carrier = carried ? 'onelink' : 'store_direct';
       var handoffFailure = viaOneLink && handoff ? handoff.reason : '';
